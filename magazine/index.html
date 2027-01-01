@@ -1147,12 +1147,13 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
 
   /* 4:5 · 9:16 — 흐릿한 앰비언트 배경 위에 선명한 전체 사진, 아래에 타이틀 */
   const photoH = W / 1.5;
-  const photoTop = r45 ? H*0.098 : H*0.165;
+  const photoTop = r45 ? H*0.112 : H*0.172;
   const photoBot = photoTop + photoH;
+  const seamC = '18,12,7';
 
-  paintBlurBg(ctx, W, H, idx, lt, 0.58, 34);
+  paintBlurBg(ctx, W, H, idx, lt, 0.55, 36);
   let g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, 'rgba(15,9,5,0.62)'); g.addColorStop(0.45, 'rgba(13,8,5,0.80)'); g.addColorStop(1, 'rgba(10,6,3,0.95)');
+  g.addColorStop(0, 'rgba(15,9,5,0.66)'); g.addColorStop(0.45, 'rgba(13,8,5,0.84)'); g.addColorStop(1, 'rgba(11,7,4,0.96)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   g = ctx.createRadialGradient(W*0.5, photoTop + photoH*0.45, 0, W*0.5, photoTop + photoH*0.45, U*0.95);
@@ -1164,15 +1165,28 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
   ctx.beginPath(); ctx.rect(0, photoTop, W, photoH); ctx.clip();
   drawCover(ctx, m && m.img, 0, photoTop, W, photoH, 1.0 + 0.05*e, 0.54, 0.42 + 0.02*e, 0);
   ctx.fillStyle = 'rgba(255,160,70,0.04)'; ctx.fillRect(0, photoTop, W, photoH);
-  g = ctx.createLinearGradient(0, photoTop, 0, photoTop + U*0.085);
-  g.addColorStop(0, 'rgba(13,8,5,0.88)'); g.addColorStop(1, 'rgba(13,8,5,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, photoTop, W, U*0.085);
-  g = ctx.createLinearGradient(0, photoBot - U*0.20, 0, photoBot + 2);
-  g.addColorStop(0, 'rgba(11,7,4,0)'); g.addColorStop(0.60, 'rgba(11,7,4,0.72)'); g.addColorStop(1, 'rgba(10,6,3,0.97)');
-  ctx.fillStyle = g; ctx.fillRect(0, photoBot - U*0.20, W, U*0.20 + 2);
+  g = ctx.createLinearGradient(0, photoBot - U*0.24, 0, photoBot);
+  g.addColorStop(0, 'rgba(' + seamC + ',0)'); g.addColorStop(0.55, 'rgba(' + seamC + ',0.66)'); g.addColorStop(1, 'rgba(' + seamC + ',1)');
+  ctx.fillStyle = g; ctx.fillRect(0, photoBot - U*0.24, W, U*0.24 + 1);
+  ctx.restore();
+  /* 사진 위 · 아래를 배경과 부드럽게 잇는 다리 그라데이션 */
+  g = ctx.createLinearGradient(0, photoTop - U*0.15, 0, photoTop);
+  g.addColorStop(0, 'rgba(15,10,6,0)'); g.addColorStop(1, 'rgba(15,10,6,0.94)');
+  ctx.fillStyle = g; ctx.fillRect(0, photoTop - U*0.15, W, U*0.15);
+  g = ctx.createLinearGradient(0, photoTop, 0, photoTop + U*0.09);
+  g.addColorStop(0, 'rgba(15,10,6,0.94)'); g.addColorStop(1, 'rgba(15,10,6,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, photoTop, W, U*0.09);
+  /* 사진 아래: 이어지는 에스프레소 배경 */
+  g = ctx.createLinearGradient(0, photoBot, 0, H);
+  g.addColorStop(0, 'rgb(' + seamC + ')'); g.addColorStop(0.55, 'rgb(15,9,6)'); g.addColorStop(1, 'rgb(11,7,4)');
+  ctx.fillStyle = g; ctx.fillRect(0, photoBot, W, H - photoBot);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  g = ctx.createRadialGradient(W*0.5, photoBot, 0, W*0.5, photoBot, U*0.7);
+  g.addColorStop(0, 'rgba(255,170,85,0.10)'); g.addColorStop(1, 'rgba(255,150,60,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, photoBot, W, H - photoBot);
   ctx.restore();
 
-  drawBokeh(ctx, W, H, lt, { count: 18, alpha: 0.5, seed: 3, yRange: [0.0, 0.60] });
+  drawBokeh(ctx, W, H, lt, { count: 14, alpha: 0.38, seed: 3, yRange: [0.0, 0.52] });
   drawFilmCorners(ctx, W, H, U, inset, len);
 
   ctx.save();
@@ -1188,22 +1202,22 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
 
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U*(r45 ? 0.232 : 0.245), W - padX*2, FONT_SERIF);
-  const titleY = photoBot + H*(r45 ? 0.030 : 0.070) + titlePx - drift;
+  const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U*(r45 ? 0.222 : 0.235), W - padX*2, FONT_SERIF);
+  const titleY = photoBot + H*(r45 ? 0.026 : 0.060) + titlePx - drift;
   ctx.fillStyle = PAL.cream;
   ctx.shadowColor = 'rgba(255,170,70,0.44)'; ctx.shadowBlur = U*0.06; ctx.shadowOffsetY = U*0.006;
   ctx.font = '700 ' + titlePx + 'px ' + FONT_SERIF;
   ctx.fillText(S.title || '졸업', padX, titleY);
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  const subPx = Math.round(U*(r45 ? 0.044 : 0.048));
+  const subPx = Math.round(U*(r45 ? 0.042 : 0.046));
   ctx.font = '500 ' + subPx + 'px ' + FONT_SERIF; ctx.fillStyle = '#f6e7ce';
   const subLines = wrapText(ctx, S.subtitle || '', W - padX*2).slice(0, 2);
-  let sy = titleY + subPx * 1.84;
+  let sy = titleY + subPx * 1.80;
   for (let i = 0; i < subLines.length; i++){ ctx.fillText(subLines[i], padX, sy); sy += subPx * 1.32; }
-  ctx.fillStyle = PAL.amber; ctx.fillRect(padX, sy - subPx*0.56, U*0.10, Math.max(2, U*0.004));
-  const mPx = Math.round(U*(r45 ? 0.027 : 0.030));
+  ctx.fillStyle = PAL.amber; ctx.fillRect(padX, sy - subPx*0.55, U*0.10, Math.max(2, U*0.004));
+  const mPx = Math.round(U*(r45 ? 0.026 : 0.030));
   ctx.font = '500 ' + mPx + 'px ' + FONT_SANS; ctx.fillStyle = 'rgba(251,242,228,0.84)';
-  ctx.fillText(fitTextLine(ctx, [S.place, S.date].filter(Boolean).join('  ·  '), W - padX*2), padX, sy + mPx*1.20);
+  ctx.fillText(fitTextLine(ctx, [S.place, S.date].filter(Boolean).join('  ·  '), W - padX*2), padX, sy + mPx*1.22);
   ctx.restore();
 }
 
