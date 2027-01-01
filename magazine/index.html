@@ -176,6 +176,10 @@ textarea.inp{resize:vertical;min-height:92px;font-family:var(--serif)}
 .credit-lock{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 11px;border:1px dashed var(--line2);border-radius:11px;background:var(--surface2)}
 .lock-badge{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--input);color:var(--accent);font:600 13.5px/1.2 var(--eng);letter-spacing:.06em;user-select:none;-webkit-user-select:none;cursor:not-allowed;white-space:nowrap}
 .lock-note{font-size:12px;color:var(--dim)}
+/* original music badge */
+.music-orig{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:9px 12px;border:1px solid var(--accent);border-radius:11px;background:var(--accent-soft)}
+.music-orig b{font-size:13px;color:var(--accent);font-weight:700}
+.music-orig span{font-size:12px;color:var(--muted)}
 
 /* toast */
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:400;max-width:min(92vw,480px);padding:11px 18px;border-radius:999px;background:var(--surface);border:1px solid var(--accent);color:var(--ink);font-size:13.5px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);text-align:center}
@@ -300,18 +304,19 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
     </div>
 
     <details class="fold" id="foldMusic">
-      <summary><span>🎵 배경 음악</span><em id="musicSummary">펠트 피아노</em></summary>
+      <summary><span>🎵 배경 음악</span><em id="musicSummary">따뜻한 햇살 피아노</em></summary>
       <div class="fold-body">
+        <div class="music-orig" id="musicOrig"><b>자체 작곡 · 저작권 걱정 없음</b><span>이 앱을 위해 새로 만든 오리지널 3곡</span></div>
         <div class="chips" id="musicChips">
-          <button type="button" data-music="piano" aria-pressed="true">펠트 피아노</button>
-          <button type="button" data-music="chime" aria-pressed="false">유리 오르골</button>
-          <button type="button" data-music="strings" aria-pressed="false">앰비언트 패드</button>
+          <button type="button" data-music="piano" aria-pressed="true">따뜻한 햇살 피아노</button>
+          <button type="button" data-music="chime" aria-pressed="false">맑은 종소리 오르골</button>
+          <button type="button" data-music="strings" aria-pressed="false">노을빛 앰비언트 패드</button>
           <button type="button" data-music="none" aria-pressed="false">음악 없음</button>
           <button type="button" data-music="custom" id="chipCustom" aria-pressed="false" hidden>내 음악</button>
         </div>
         <div class="row-between"><label for="volRange" class="lab">음악 크기</label><span id="volVal" class="val">65%</span></div>
         <input id="volRange" type="range" min="0" max="100" step="5" value="65" aria-label="음악 크기">
-        <p class="note">기본 음악은 직접 합성한 저작권 없는 소리예요. MP3·M4A·WAV를 넣으면 내 음악으로 재생돼요.</p>
+        <p class="note">기본 3곡은 모두 <b>자체 작곡 · 저작권 걱정 없음</b> 오리지널 음악이에요(외부 음원·멜로디 복사 없음). MP3·M4A·WAV를 넣으면 내 음악으로 재생돼요.</p>
       </div>
     </details>
 
@@ -437,6 +442,14 @@ const PPTX_CDN = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bun
    캔버스·푸터·단독 HTML 뷰어·PPT 노트/슬라이드·MP4 프레임 모두 이 상수로만 그린다. */
 const LOCKED_POWERED_BY = 'Powered by HONG @zzunee22';
 const DEFAULT_MADE_BY = 'made by 홍쌤';
+/* 기본 학교 예시: 예전 기본값(한빛고등학교/창원경일여자고등학교)만 새 기본값으로 자동 이전하고,
+   사용자가 직접 입력한 학교명은 그대로 둔다. */
+const DEFAULT_SCHOOL_PLACE = '행복고등학교 3학년';
+const LEGACY_SCHOOL_PLACES = ['한빛고등학교 3학년', '창원경일여자고등학교 3학년'];
+function migrateLegacyPlace(place){
+  const v = String(place == null ? '' : place).trim();
+  return LEGACY_SCHOOL_PLACES.indexOf(v) >= 0 ? DEFAULT_SCHOOL_PLACE : place;
+}
 function sanitizeMadeBy(raw){
   let v = String(raw == null ? '' : raw).split(/\r?\n/)[0];
   v = v.replace(/Powered\s*by\s*HONG\s*@?\s*zzunee22/ig, '');
@@ -462,7 +475,7 @@ const DLY = { alabaster:'#f6f3ee', slate:'#1f242c', sage:'#6f8578', white:'#fffd
 const MODES = {
   grad: {
     tab: '🎓 졸업 필름', brand: '졸업 필름', fileName: '졸업필름_2027', themeColor: '#140f0b', music: 'piano',
-    title: '졸업', subtitle: '우리의 가장 눈부신 계절', label: 'CLASS OF 2027', place: '창원경일여자고등학교 3학년', date: '2027. 01. 01', closing: '졸업을 축하해',
+    title: '졸업', subtitle: '우리의 가장 눈부신 계절', label: 'CLASS OF 2027', place: DEFAULT_SCHOOL_PLACE, date: '2027. 01. 01', closing: '졸업을 축하해',
     letter: '서툴렀기에 더 빛났고, 함께였기에 아름다웠던 날들.\n교복 주머니 속 작은 메모처럼,\n우리가 함께 웃고 고민한 모든 계절이\n오래도록 따뜻한 문장으로 남기를 바랍니다.\n\n새로운 첫 페이지를 진심으로 축하해.',
     h1v: '365', h1l: '함께한 날', h2v: '24', h2l: '남긴 순간', h3v: '∞', h3l: '앞으로의 꿈',
     samples: [
@@ -2554,76 +2567,222 @@ async function loadSamples(mode){
 }
 
 /* ============================================================
-   오디오 — 내장 신디사이저 + 내 음악
+   오디오 — 내장 신디사이저 (자체 작곡 3곡 · 저작권 걱정 없음) + 내 음악
+   아래 3곡은 모두 이 앱을 위해 새로 작곡한 오리지널 멜로디·화성이다.
+   외부 음원이나 다른 서비스의 곡을 복사·샘플링하지 않았다.
+   1) piano   따뜻한 햇살 피아노   · F major(D minor) · 72 BPM 4/4 · Fmaj7–Dm7–Bbmaj7–Cadd9
+   2) chime   맑은 종소리 오르골   · G major · 92 BPM 3/4 왈츠 · G–Em–C–D–G–Em–Am7–D7
+   3) strings 노을빛 앰비언트 패드 · Eb major · 66 BPM 4/4 · Ebmaj9–Cm7–Abmaj7–Bbadd9
    ============================================================ */
+function _mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
 function synthMusic(ctx, dest, style, totalDur, gainVal){
   if (style === 'none' || gainVal <= 0) return;
   const master = ctx.createGain();
+  const fin = Math.min(1.6, Math.max(0.5, totalDur * 0.06));
   master.gain.setValueAtTime(0.0001, 0);
-  master.gain.linearRampToValueAtTime(gainVal, Math.min(1.8, totalDur*0.2));
-  master.gain.setValueAtTime(gainVal, Math.max(0, totalDur - 2.2));
-  master.gain.linearRampToValueAtTime(0.0001, totalDur);
+  master.gain.linearRampToValueAtTime(gainVal, fin);
+  if (totalDur > 3.2){
+    master.gain.setValueAtTime(gainVal, totalDur - 2.4);
+    master.gain.linearRampToValueAtTime(0.0001, totalDur);
+  }
   master.connect(dest);
 
-  const prog = [
-    [261.63, 329.63, 392.00, 493.88],
-    [220.00, 261.63, 329.63, 392.00],
-    [174.61, 220.00, 261.63, 329.63],
-    [196.00, 246.94, 293.66, 392.00]
-  ];
-  const bar = style === 'chime' ? 2.8 : 3.6;
-  let t = 0, b = 0;
+  const route = function(node, p){
+    if (ctx.createStereoPanner){
+      const sp = ctx.createStereoPanner(); sp.pan.value = Math.max(-1, Math.min(1, p || 0));
+      node.connect(sp); return sp;
+    }
+    return node;
+  };
+  const canPlay = function(t0){ return t0 >= 0 && t0 < totalDur - 0.08; };
 
   if (style === 'piano'){
+    /* 따뜻한 햇살 피아노 — F major, 72 BPM, 4/4, I–vi–IV–V */
+    const beat = 60 / 72, bar = beat * 4;
+    const bars = [
+      { bass:41, ch:[57,60,64,65], mel:[[0,69,1.5],[1.5,72,0.5],[2,76,1],[3,72,1]] },   /* Fmaj7 */
+      { bass:38, ch:[57,60,62,65], mel:[[0,74,1.5],[1.5,72,0.5],[2,69,2]] },             /* Dm7 */
+      { bass:46, ch:[58,62,65,69], mel:[[0,70,1],[1,74,1],[2,77,1.5],[3.5,74,0.5]] },    /* Bbmaj7 */
+      { bass:48, ch:[55,60,62,64], mel:[[0,72,1.5],[1.5,76,0.5],[2,74,1],[3,67,1]] },    /* Cadd9 */
+      { bass:41, ch:[57,60,64,65], mel:[[0,69,1],[1,72,1],[2,77,1],[3,76,1]] },          /* Fmaj7 */
+      { bass:38, ch:[57,60,62,65], mel:[[0,74,1.5],[1.5,76,0.5],[2,74,1],[3,69,1]] },    /* Dm7 */
+      { bass:43, ch:[55,58,62,65], mel:[[0,70,1],[1,74,1],[2,79,1],[3,77,1]] },          /* Gm7 */
+      { bass:48, ch:[55,58,60,65], mel:[[0,76,1.5],[1.5,74,0.5],[2,72,2]] }              /* C7sus4 */
+    ];
+    const arpPat = [0,1,2,3,2,1,2,3];
+    const bassNote = function(t0, m, vel){
+      if (!canPlay(t0)) return;
+      const f = _mtof(m), end = Math.min(totalDur, t0 + Math.max(0.6, Math.min(2.8, beat * 3.0)));
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f; o2.detune.value = -5;
+      const g2 = ctx.createGain(); g2.gain.value = 0.35;
+      const g = ctx.createGain();
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+      o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); route(g, 0).connect(master);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vel, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+      o.start(t0); o2.start(t0); o.stop(end + 0.03); o2.stop(end + 0.03);
+    };
+    const feltNote = function(t0, m, vel, dur, p){
+      if (!canPlay(t0)) return;
+      const f = _mtof(m), end = Math.min(totalDur, t0 + Math.max(0.35, Math.min(2.6, dur)));
+      const g = ctx.createGain();
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1350 + vel * 5200; lp.Q.value = 0.35;
+      const o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+      const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f; o2.detune.value = 4;
+      const g2 = ctx.createGain(); g2.gain.value = 0.3;
+      const o3 = ctx.createOscillator(); o3.type = 'sine'; o3.frequency.value = f * 2; o3.detune.value = 2;
+      const g3 = ctx.createGain(); g3.gain.value = 0.11;
+      o1.connect(lp); o2.connect(g2); g2.connect(lp); o3.connect(g3); g3.connect(lp); lp.connect(g); route(g, p).connect(master);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vel, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+      o1.start(t0); o2.start(t0); o3.start(t0);
+      o1.stop(end + 0.03); o2.stop(end + 0.03); o3.stop(end + 0.03);
+    };
+    let t = 0, bi = 0;
     while (t < totalDur){
-      const ch = prog[b % prog.length];
-      for (let i = 0; i < ch.length; i++){
-        const nt = t + i*0.42;
-        if (nt >= totalDur) continue;
-        const o = ctx.createOscillator(); const g = ctx.createGain(); const lp = ctx.createBiquadFilter();
-        o.type = 'triangle'; o.frequency.value = ch[i];
-        lp.type = 'lowpass'; lp.frequency.value = 1100;
-        g.gain.setValueAtTime(0.0001, nt);
-        g.gain.linearRampToValueAtTime(0.14, nt + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, Math.min(totalDur, nt + 2.8));
-        o.connect(lp); lp.connect(g); g.connect(master);
-        o.start(nt); o.stop(Math.min(totalDur, nt + 2.9));
+      const b = bars[bi % bars.length];
+      bassNote(t, b.bass, 0.085);
+      bassNote(t + beat * 2.5, b.bass, 0.055);
+      for (let k = 0; k < 8; k++){
+        const nt = t + k * beat * 0.5;
+        if (nt >= totalDur) break;
+        feltNote(nt, b.ch[arpPat[k]] + (k >= 4 ? 12 : 0), k % 2 ? 0.045 : 0.062, beat * 1.9, k % 2 ? 0.24 : -0.24);
       }
-      t += bar; b++;
+      for (let j = 0; j < b.mel.length; j++){
+        const mm = b.mel[j];
+        const nt = t + mm[0] * beat;
+        if (nt >= totalDur) break;
+        feltNote(nt, mm[1], 0.105, mm[2] * beat * 1.9, 0.05);
+      }
+      t += bar; bi++;
     }
-  } else if (style === 'strings'){
+    return;
+  }
+
+  if (style === 'chime'){
+    /* 맑은 종소리 오르골 — G major, 92 BPM, 3/4 왈츠 */
+    const beat = 60 / 92, bar = beat * 3;
+    const bars = [
+      { bass:43, w:[59,62], mel:[[0,79,1],[1,83,1],[2,86,1]] },   /* G */
+      { bass:40, w:[55,59], mel:[[0,83,2],[2,79,1]] },            /* Em */
+      { bass:48, w:[55,60], mel:[[0,76,1],[1,79,1],[2,84,1]] },   /* C */
+      { bass:50, w:[57,62], mel:[[0,81,1],[1,78,1],[2,74,1]] },   /* D */
+      { bass:43, w:[59,62], mel:[[0,79,1],[1,83,1],[2,86,1]] },   /* G */
+      { bass:40, w:[55,59], mel:[[0,88,1],[1,86,1],[2,83,1]] },   /* Em */
+      { bass:45, w:[55,60], mel:[[0,84,1],[1,81,1],[2,79,1]] },   /* Am7 */
+      { bass:50, w:[57,60], mel:[[0,78,2],[2,74,1]] }             /* D7 */
+    ];
+    const boxNote = function(t0, m, vel, dur, p, harm){
+      if (!canPlay(t0)) return;
+      const f = _mtof(m), end = Math.min(totalDur, t0 + Math.max(0.3, Math.min(2.4, dur)));
+      const g = ctx.createGain();
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6800;
+      const o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+      const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2.004;
+      const g2 = ctx.createGain(); g2.gain.value = harm ? 0.38 : 0.20;
+      const o3 = ctx.createOscillator(); o3.type = 'sine'; o3.frequency.value = f * 3.012;
+      const g3 = ctx.createGain(); g3.gain.value = harm ? 0.15 : 0.07;
+      o1.connect(lp); o2.connect(g2); g2.connect(lp); o3.connect(g3); g3.connect(lp); lp.connect(g); route(g, p).connect(master);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vel, t0 + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+      o1.start(t0); o2.start(t0); o3.start(t0);
+      o1.stop(end + 0.03); o2.stop(end + 0.03); o3.stop(end + 0.03);
+    };
+    let t = 0, bi = 0;
     while (t < totalDur){
-      const ch = prog[b % prog.length];
-      const end = Math.min(totalDur, t + bar + 0.8);
-      for (let i = 0; i < ch.length; i++){
-        const o = ctx.createOscillator(); const g = ctx.createGain(); const lp = ctx.createBiquadFilter();
-        o.type = 'sine'; o.frequency.value = ch[i];
-        lp.type = 'lowpass'; lp.frequency.value = 780;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.065, t + 1.0);
-        g.gain.setValueAtTime(0.065, Math.max(t + 1.0, end - 1.2));
-        g.gain.linearRampToValueAtTime(0.0001, end);
-        o.connect(lp); lp.connect(g); g.connect(master);
-        o.start(t); o.stop(end + 0.05);
+      const b = bars[bi % bars.length];
+      boxNote(t, b.bass, 0.075, beat * 2.8, -0.05, false);
+      for (let k = 0; k < 2; k++){
+        const nt = t + beat * (1 + k);
+        boxNote(nt, b.w[0], k ? 0.030 : 0.038, beat * 1.7, -0.18, false);
+        boxNote(nt, b.w[1], k ? 0.030 : 0.038, beat * 1.7, 0.18, false);
       }
-      t += bar; b++;
+      for (let j = 0; j < b.mel.length; j++){
+        const mm = b.mel[j];
+        const nt = t + mm[0] * beat;
+        if (nt >= totalDur) break;
+        boxNote(nt, mm[1], 0.088, mm[2] * beat * 2.3, j % 2 ? 0.14 : -0.14, true);
+      }
+      t += bar; bi++;
     }
-  } else if (style === 'chime'){
+    return;
+  }
+
+  if (style === 'strings'){
+    /* 노을빛 앰비언트 패드 — Eb major, 66 BPM, 4/4 */
+    const beat = 60 / 66, bar = beat * 4;
+    const chords = [
+      { bass:39, pad:[51,55,58,62,65] },  /* Ebmaj9 */
+      { bass:36, pad:[48,51,55,58,63] },  /* Cm7 */
+      { bass:44, pad:[44,51,56,60,63] },  /* Abmaj7 */
+      { bass:46, pad:[46,53,58,60,65] }   /* Bbadd9 */
+    ];
+    const padNote = function(t0, m, vel, dur, p){
+      if (!canPlay(t0)) return;
+      const f = _mtof(m), end = Math.min(totalDur, t0 + dur);
+      const g = ctx.createGain();
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 620; lp.Q.value = 0.3;
+      const a = ctx.createOscillator(); a.type = 'sawtooth'; a.frequency.value = f; a.detune.value = -6;
+      const b2 = ctx.createOscillator(); b2.type = 'sawtooth'; b2.frequency.value = f; b2.detune.value = 7;
+      const ga = ctx.createGain(); ga.gain.value = 0.34;
+      const gb = ctx.createGain(); gb.gain.value = 0.34;
+      const s = ctx.createOscillator(); s.type = 'sine'; s.frequency.value = f;
+      const gs = ctx.createGain(); gs.gain.value = 0.5;
+      a.connect(ga); ga.connect(lp); b2.connect(gb); gb.connect(lp);
+      lp.connect(g); s.connect(gs); gs.connect(g); route(g, p).connect(master);
+      const rel = Math.min(1.8, dur * 0.4);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vel, t0 + Math.min(1.5, dur * 0.35));
+      g.gain.setValueAtTime(vel, Math.max(t0 + 0.2, end - rel));
+      g.gain.linearRampToValueAtTime(0.0001, end);
+      a.start(t0); b2.start(t0); s.start(t0);
+      a.stop(end + 0.04); b2.stop(end + 0.04); s.stop(end + 0.04);
+    };
+    const pluck = function(t0, m, vel, p){
+      if (!canPlay(t0)) return;
+      const f = _mtof(m), end = Math.min(totalDur, t0 + 1.15);
+      const g = ctx.createGain();
+      const o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+      const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2.001;
+      const g2 = ctx.createGain(); g2.gain.value = 0.32;
+      o1.connect(g); o2.connect(g2); g2.connect(g); route(g, p).connect(master);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vel, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+      o1.start(t0); o2.start(t0); o1.stop(end + 0.03); o2.stop(end + 0.03);
+    };
+    const glow = function(t0, m, vel){
+      if (!canPlay(t0)) return;
+      const f = _mtof(m), end = Math.min(totalDur, t0 + 2.8);
+      const g = ctx.createGain();
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2.002;
+      const g2 = ctx.createGain(); g2.gain.value = 0.22;
+      o.connect(g); o2.connect(g2); g2.connect(g); route(g, 0.1).connect(master);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vel, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+      o.start(t0); o2.start(t0); o.stop(end + 0.03); o2.stop(end + 0.03);
+    };
+    const pluckPat = [0, 0.5, 1.0, 1.75, 2.25, 2.75, 3.25];
+    let t = 0, ci = 0;
     while (t < totalDur){
-      const ch = prog[b % prog.length];
-      const seq = [ch[0]*2, ch[2]*2, ch[3]*2, ch[1]*2];
-      for (let i = 0; i < seq.length; i++){
-        const nt = t + i*0.65;
-        if (nt >= totalDur) continue;
-        const o = ctx.createOscillator(); const g = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = seq[i];
-        g.gain.setValueAtTime(0.0001, nt);
-        g.gain.linearRampToValueAtTime(0.075, nt + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, Math.min(totalDur, nt + 2.2));
-        o.connect(g); g.connect(master);
-        o.start(nt); o.stop(Math.min(totalDur, nt + 2.3));
+      const c = chords[ci % chords.length];
+      const dur = bar * 1.35;
+      padNote(t, c.bass, 0.050, dur, 0);
+      for (let i = 0; i < c.pad.length; i++) padNote(t, c.pad[i], 0.036, dur, (i - 2) * 0.12);
+      glow(t, c.pad[2] + 12, 0.040);
+      for (let k = 0; k < pluckPat.length; k++){
+        const nt = t + pluckPat[k] * beat;
+        if (nt >= totalDur) break;
+        const m = c.pad[(k + ci) % c.pad.length] + 12;
+        pluck(nt, m, k === 0 ? 0.055 : 0.038, k % 2 ? 0.36 : -0.36);
       }
-      t += bar; b++;
+      t += bar; ci++;
     }
   }
 }
@@ -2842,9 +3001,9 @@ function applyRatioClasses(){
 }
 
 function musicLabel(){
-  if (S.music === 'piano') return '펠트 피아노';
-  if (S.music === 'chime') return '유리 오르골';
-  if (S.music === 'strings') return '앰비언트 패드';
+  if (S.music === 'piano') return '따뜻한 햇살 피아노';
+  if (S.music === 'chime') return '맑은 종소리 오르골';
+  if (S.music === 'strings') return '노을빛 앰비언트 패드';
   if (S.music === 'custom') return '내 음악' + (S.audioName ? ' · ' + S.audioName : '');
   return '음악 없음';
 }
@@ -3707,6 +3866,7 @@ async function bootStandalone(d){
   const legacyCredit = (d.state && typeof d.state.credit === 'string' && d.state.credit) ? d.state.credit : ((d.state && typeof d.state.madeBy === 'string') ? d.state.madeBy : '');
   S.madeBy = sanitizeMadeBy(legacyCredit);
   delete S.credit; delete S.poweredBy;
+  S.place = migrateLegacyPlace(S.place);
   S.sample = false; S.autosave = false;
   const meta = S.photos || [];
   S.photos = [];
@@ -3962,6 +4122,10 @@ async function loadSaved(){
   const legacyCredit = (typeof parsed.credit === 'string' && parsed.credit) ? parsed.credit : (typeof parsed.madeBy === 'string' ? parsed.madeBy : '');
   S.madeBy = sanitizeMadeBy(legacyCredit);
   delete S.credit; delete S.poweredBy;
+  // 예전 기본 학교 예시는 새 기본값(행복고등학교 3학년)으로 자동 이전
+  const prevPlace = S.place;
+  S.place = migrateLegacyPlace(S.place);
+  const placeMigrated = (S.place !== prevPlace);
   if (S.music !== 'custom' && ['piano', 'chime', 'strings', 'none'].indexOf(S.music) < 0) S.music = MODES[S.mode].music;
   if (S.music === 'custom' && !S.audioKey) S.music = MODES[S.mode].music;
   S.autosave = parsed.autosave !== false;
@@ -3985,6 +4149,8 @@ async function loadSaved(){
     const ab = await kvGet('aud:' + S.audioKey);
     if (ab){ audioBlobMap.set(S.audioKey, ab); savedImg[S.audioKey] = true; }
   }
+  // 이전된 기본 학교명을 저장본에도 반영(다음 로드부터는 바로 새 기본값)
+  if (placeMigrated){ try { await kvPut('state', JSON.stringify(serializeState())); } catch(e){} }
   return true;
 }
 
@@ -4032,6 +4198,21 @@ window.__filmDebug = {
   ppt: startPptExport,
   exportDims: exportDims,
   pptSlideCfg: function(){ return PPT_SLIDES[S.ratio] || PPT_SLIDES['16:9']; },
+  musicStyles: ['piano', 'chime', 'strings'],
+  renderAudio: async function(style){
+    const prev = S.music;
+    if (style) S.music = style;
+    try {
+      const buf = await renderAudioTrack(TL.total);
+      if (!buf) return null;
+      let peak = 0, sum = 0, n = 0;
+      for (let c = 0; c < buf.numberOfChannels; c++){
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < d.length; i += 97){ const v = Math.abs(d[i]); if (v > peak) peak = v; sum += v * v; n++; }
+      }
+      return { style: S.music, duration: buf.duration, channels: buf.numberOfChannels, sampleRate: buf.sampleRate, peak: peak, rms: Math.sqrt(sum / Math.max(1, n)) };
+    } finally { S.music = prev; }
+  },
   lastHtmlSize: 0,
   lastPpt: null
 };
