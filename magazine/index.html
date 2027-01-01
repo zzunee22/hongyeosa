@@ -54,6 +54,10 @@ body{
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 canvas{max-width:100%}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
 #app{max-width:780px;margin:0 auto;padding:0 14px 34px}
@@ -480,8 +484,15 @@ let playing = false, now = 0, rafId = 0, lastTs = 0;
 let selectedScene = 0, activeSceneIdx = -1, thumbsDirty = false, thumbTimer = 0;
 let fsOpen = false;
 let out = null, busyMp4 = false, busyHtml = false, cancelRender = false, outHtmlUrl = '';
-let saveTimer = 0;
+let saveTimer = 0, toastTimer = 0;
 let bokehSprites = [], noiseCanvas = null;
+
+function toast(msg){
+  const t = $('toast'); if (!t) return;
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.hidden = true; }, 3400);
+}
 
 /* ============================================================
    유틸 · 캔버스 헬퍼
@@ -579,6 +590,18 @@ function fitTextLine(ctx, text, maxW){
   let out = t;
   while (out.length > 1 && ctx.measureText(out + '…').width > maxW) out = out.slice(0, -1);
   return out + '…';
+}
+
+function fitShrink(ctx, text, weight, family, maxPx, maxW, minPx){
+  let px = Math.max(8, Math.round(maxPx));
+  const t = String(text == null ? '' : text);
+  minPx = Math.max(8, Math.round(minPx || maxPx * 0.6));
+  ctx.font = weight + ' ' + px + 'px ' + family;
+  while (px > minPx && ctx.measureText(t).width > maxW){
+    px -= 1;
+    ctx.font = weight + ' ' + px + 'px ' + family;
+  }
+  return px;
 }
 
 function spacedWidth(ctx, text, gap){
@@ -869,10 +892,10 @@ function drawBadge(ctx, x, y, text, fs, bg, fg, rotDeg, U){
    ============================================================ */
 function gCamera(ctx, W, H, lt, dur, isPort, U){
   const p = CL(lt / dur);
-  paintBlurBg(ctx, W, H, 0, lt, 0.78, 20);
+  paintBlurBg(ctx, W, H, 0, lt, 0.95, 18);
   let g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, 'rgba(26,16,9,0.32)'); g.addColorStop(0.42, 'rgba(20,12,7,0.08)');
-  g.addColorStop(0.72, 'rgba(16,10,6,0.58)'); g.addColorStop(1, 'rgba(11,6,3,0.92)');
+  g.addColorStop(0, 'rgba(26,16,9,0.24)'); g.addColorStop(0.42, 'rgba(20,12,7,0.04)');
+  g.addColorStop(0.72, 'rgba(16,10,6,0.50)'); g.addColorStop(1, 'rgba(11,6,3,0.88)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   g = ctx.createRadialGradient(W*0.80, H*0.16, 0, W*0.80, H*0.16, U*0.78);
@@ -890,8 +913,9 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
     ctx.beginPath(); ctx.moveTo(c[0] + c[2]*len, c[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(c[0], c[1] + c[3]*len); ctx.stroke();
   }
   ctx.fillStyle = 'rgba(251,242,228,0.75)'; ctx.font = '600 ' + Math.round(U*0.021) + 'px ' + FONT_ENG; ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left'; spaced(ctx, (S.label || '').toUpperCase(), inset, inset + U*0.042, U*0.005);
-  ctx.textAlign = 'right'; spaced(ctx, 'HONG 400 · 24', W - inset, inset + U*0.042, U*0.004, 'right');
+  const labY = inset + len + U*0.034;
+  ctx.textAlign = 'left'; spaced(ctx, (S.label || '').toUpperCase(), inset, labY, U*0.005);
+  ctx.textAlign = 'right'; spaced(ctx, 'HONG 400 · 24', W - inset, labY, U*0.004, 'right');
   ctx.restore();
 
   const padX = isPort ? W*0.10 : W*0.085;
@@ -910,7 +934,7 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
   const subPx = Math.round(U * (isPort ? 0.050 : 0.041));
   ctx.font = '500 ' + subPx + 'px ' + FONT_SERIF; ctx.fillStyle = '#f6e7ce';
   const subLines = wrapText(ctx, S.subtitle || '', W - padX*2).slice(0, 2);
-  let sy = titleY + subPx * 1.55;
+  let sy = titleY + subPx * 1.72;
   for (let i = 0; i < subLines.length; i++){ ctx.fillText(subLines[i], padX, sy); sy += subPx * 1.32; }
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.fillStyle = PAL.amber; ctx.fillRect(padX, sy - subPx*0.52, U*0.10, Math.max(2, U*0.004));
@@ -1081,12 +1105,16 @@ function gFilmstrip(ctx, W, H, lt, dur, isPort, U){
       const num = String((ni < 0 ? 0 : ni) + 1).padStart(2, '0') + 'A';
       ctx.save();
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(244,166,56,0.94)'; ctx.font = '600 ' + Math.round(U*0.026) + 'px ' + FONT_ENG;
-      ctx.textAlign = 'left'; ctx.fillText(num, fx + U*0.008, stripY + stripH - edgeH/2);
-      ctx.fillStyle = 'rgba(244,166,56,0.62)'; ctx.font = '600 ' + Math.round(U*0.019) + 'px ' + FONT_ENG;
-      ctx.textAlign = 'right'; spaced(ctx, 'HONG 400', fx + frameW - U*0.008, stripY + stripH - edgeH/2, U*0.003, 'right');
-      ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(251,242,228,0.5)'; ctx.fillText('▸ 35mm', fx + U*0.008, stripY + edgeH/2);
-      ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(251,242,228,0.4)'; ctx.fillText('24 EXP', fx + frameW - U*0.008, stripY + edgeH/2);
+      ctx.font = '600 ' + Math.round(U*0.031) + 'px ' + FONT_ENG;
+      const fLabel = num + '  HONG 400';
+      const fTw = ctx.measureText(fLabel).width + U*0.028;
+      rr(ctx, fx + U*0.006, stripY + stripH - edgeH/2 - U*0.025, fTw, U*0.050, U*0.013);
+      ctx.fillStyle = 'rgba(12,8,5,0.84)'; ctx.fill();
+      ctx.fillStyle = 'rgba(244,166,56,0.98)';
+      ctx.textAlign = 'left'; ctx.fillText(fLabel, fx + U*0.020, stripY + stripH - edgeH/2 + U*0.002);
+      ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(251,242,228,0.52)'; ctx.font = '600 ' + Math.round(U*0.018) + 'px ' + FONT_ENG;
+      ctx.fillText('▸ 35mm', fx + U*0.008, stripY + edgeH/2);
+      ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(251,242,228,0.45)'; ctx.fillText('24 EXP', fx + frameW - U*0.008, stripY + edgeH/2);
       ctx.restore();
     }
     // film flicker + sweeping sheen
@@ -1100,7 +1128,7 @@ function gFilmstrip(ctx, W, H, lt, dur, isPort, U){
     ctx.restore();
     // bottom micro label
     ctx.save();
-    ctx.fillStyle = 'rgba(181,162,140,0.65)'; ctx.font = '600 ' + Math.round(U*0.020) + 'px ' + FONT_ENG;
+    ctx.fillStyle = 'rgba(181,162,140,0.82)'; ctx.font = '600 ' + Math.round(U*0.022) + 'px ' + FONT_ENG;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     spaced(ctx, '35mm · HONG 400 · 24 EXPOSURES', W/2, H - U*0.036, U*0.005, 'center');
     ctx.restore();
@@ -1174,10 +1202,11 @@ function gFilmstrip(ctx, W, H, lt, dur, isPort, U){
 
 function gCollage(ctx, W, H, lt, dur, isPort, U){
   paintBlurBg(ctx, W, H, 1, lt, 0.55, 22);
-  ctx.fillStyle = 'rgba(14,9,6,0.42)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(44,27,15,0.55)'; ctx.fillRect(0, 0, W, H);
   const g = ctx.createRadialGradient(W*0.5, H*0.42, 0, W*0.5, H*0.42, Math.max(W,H)*0.7);
-  g.addColorStop(0, 'rgba(244,166,56,0.14)'); g.addColorStop(1, 'rgba(244,166,56,0)');
+  g.addColorStop(0, 'rgba(244,166,56,0.18)'); g.addColorStop(1, 'rgba(244,166,56,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,140,60,0.10)'; ctx.fillRect(0, 0, W, H); ctx.restore();
 
   const layoutL = [
     { x:0.255, y:0.42, w:0.335, r:-6.5, i:0 },
@@ -1217,7 +1246,7 @@ function gCollage(ctx, W, H, lt, dur, isPort, U){
     ctx.fillStyle = 'rgba(255,170,90,0.06)'; ctx.fillRect(-fw/2 + pad, -fh/2 + pad, ph, ph);
     ctx.restore();
     ctx.fillStyle = '#3a2a1c';
-    ctx.font = '500 ' + Math.max(10, Math.round(fw*0.062)) + 'px ' + FONT_SERIF;
+    fitShrink(ctx, captionAt(f.i), 500, FONT_SERIF, Math.max(10, Math.round(fw*0.064)), fw - pad*2.4, Math.max(8, Math.round(fw*0.045)));
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(fitTextLine(ctx, captionAt(f.i), fw - pad*2.4), 0, fh/2 - capH*0.5);
     ctx.restore();
@@ -1256,59 +1285,46 @@ function drawClothespin(ctx, cx, cy, U){
 function gClothesline(ctx, W, H, lt, dur, isPort, U){
   paintBlurBg(ctx, W, H, 2, lt, 0.42, 24);
   ctx.fillStyle = 'rgba(12,8,5,0.55)'; ctx.fillRect(0, 0, W, H);
-  let g = ctx.createRadialGradient(W*0.5, H*0.1, 0, W*0.5, H*0.1, Math.max(W,H)*0.85);
-  g.addColorStop(0, 'rgba(255,170,80,0.22)'); g.addColorStop(0.5, 'rgba(180,100,40,0.08)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  let g = ctx.createRadialGradient(W*0.5, H*0.12, 0, W*0.5, H*0.12, Math.max(W,H)*0.85);
+  g.addColorStop(0, 'rgba(255,170,80,0.24)'); g.addColorStop(0.5, 'rgba(180,100,40,0.08)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  drawBokeh(ctx, W, H, lt, { count: 22, alpha: 0.7, seed: 7, yRange: [0.0, 0.55] });
+  drawBokeh(ctx, W, H, lt, { count: 26, alpha: 0.75, seed: 7, yRange: [0.0, 0.95] });
 
-  const topL = isPort ? H*0.15 : H*0.17;
-  const topR = isPort ? H*0.185 : H*0.19;
-  const sag = U * (isPort ? 0.055 : 0.075);
-  const wireY = function(s){ return topL + (topR - topL)*s + sag*4*s*(1 - s); };
-  const X = function(s){ return -W*0.02 + s*(W*1.04); };
-
-  ctx.save();
-  ctx.strokeStyle = 'rgba(60,40,24,0.95)'; ctx.lineWidth = Math.max(2, U*0.006); ctx.lineCap = 'round';
-  ctx.beginPath();
-  for (let i = 0; i <= 60; i++){ const s = i/60; const x = X(s), y = wireY(s); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,214,150,0.22)'; ctx.lineWidth = Math.max(1, U*0.002);
-  ctx.beginPath();
-  for (let i = 0; i <= 60; i++){ const s = i/60; const x = X(s), y = wireY(s) - U*0.003; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-  ctx.stroke();
-  ctx.restore();
-
-  // fairy lights
-  const bulbs = isPort ? 16 : 22;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i <= bulbs; i++){
-    const s = 0.02 + (i/bulbs)*0.96;
-    const x = X(s), y = wireY(s) + U*0.014;
-    const tw = 0.45 + 0.55 * Math.pow(0.5 + 0.5*Math.sin(lt*(1.5 + hash(i*3.1)*1.2) + i*1.9), 1.5);
-    const r = U * (0.028 + 0.012 * hash(i*5.3));
-    const sp = bokehSprites[i % 3];
-    ctx.globalAlpha = 0.55 * tw;
-    if (sp) ctx.drawImage(sp, x - r, y - r, r*2, r*2);
-    ctx.globalAlpha = 0.9 * tw;
-    ctx.fillStyle = '#fff0cf';
-    ctx.beginPath(); ctx.arc(x, y, U*0.0052, 0, 6.283); ctx.fill();
+  function drawWire(topL, topR, sag, bulbs, seedOff){
+    const X = function(s){ return -W*0.02 + s*(W*1.04); };
+    const WY = function(s){ return topL + (topR - topL)*s + sag*4*s*(1 - s); };
+    ctx.save();
+    ctx.strokeStyle = 'rgba(60,40,24,0.95)'; ctx.lineWidth = Math.max(2, U*0.006); ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++){ const s = i/60; const x = X(s), y = WY(s); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,214,150,0.22)'; ctx.lineWidth = Math.max(1, U*0.002);
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++){ const s = i/60; const x = X(s), y = WY(s) - U*0.003; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke();
+    ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i <= bulbs; i++){
+      const s = 0.02 + (i/bulbs)*0.96;
+      const x = X(s), y = WY(s) + U*0.014;
+      const tw = 0.45 + 0.55 * Math.pow(0.5 + 0.5*Math.sin(lt*(1.5 + hash(i*3.1 + seedOff)*1.2) + i*1.9 + seedOff), 1.5);
+      const r = U * (0.028 + 0.012 * hash(i*5.3 + seedOff));
+      const sp = bokehSprites[i % 3];
+      ctx.globalAlpha = 0.55 * tw;
+      if (sp) ctx.drawImage(sp, x - r, y - r, r*2, r*2);
+      ctx.globalAlpha = 0.9 * tw;
+      ctx.fillStyle = '#fff0cf';
+      ctx.beginPath(); ctx.arc(x, y, U*0.0052, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+    return { X: X, WY: WY };
   }
-  ctx.restore();
 
-  // hanging polaroids
-  const cnt = isPort ? 4 : 5;
-  const positions = isPort ? [0.17, 0.39, 0.61, 0.83] : [0.135, 0.318, 0.502, 0.686, 0.868];
-  const pw = U * (isPort ? 0.295 : 0.265);
-  const pad = pw * 0.075;
-  const ph = pw - pad*2;
-  const capH = pw * 0.24;
-  const totalH = pad + ph + capH;
-  for (let k = 0; k < cnt; k++){
-    const s = positions[k];
-    const x = X(s), wy = wireY(s);
-    const phase = k*1.37 + 0.6;
-    const amp = (2.0 + 1.3*hash(k*7.1 + 3)) * Math.PI/180;
-    const ang = amp * Math.sin(lt*(1.35 + 0.18*k) + phase) + (k % 2 ? 0.02 : -0.02);
+  function hangPolaroid(k, x, wy, pw, phaseBase){
+    const pad = pw * 0.075, ph = pw - pad*2, capH = pw * 0.24, totalH = pad + ph + capH;
+    const phase = k*1.37 + phaseBase;
+    const amp = (2.2 + 1.4*hash(k*7.1 + 3)) * Math.PI/180;
+    const ang = amp * Math.sin(lt*(1.35 + 0.16*k) + phase) + (k % 2 ? 0.02 : -0.02);
     ctx.save();
     ctx.translate(x, wy + U*0.008);
     ctx.rotate(ang);
@@ -1322,10 +1338,26 @@ function gClothesline(ctx, W, H, lt, dur, isPort, U){
     ctx.restore();
     drawPhotoAt(ctx, k, -pw/2 + pad, top + pad, ph, ph, 1.05, 0.5, 0.48, pw*0.008);
     ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '500 ' + Math.max(10, Math.round(pw*0.066)) + 'px ' + FONT_SERIF;
+    fitShrink(ctx, captionAt(k), 500, FONT_SERIF, Math.max(10, Math.round(pw*0.068)), pw - pad*2.6, Math.max(9, Math.round(pw*0.048)));
     ctx.fillText(fitTextLine(ctx, captionAt(k), pw - pad*2.6), 0, top + pad + ph + capH*0.5);
     drawClothespin(ctx, 0, -U*0.020, U);
     ctx.restore();
+  }
+
+  if (!isPort){
+    const w = drawWire(H*0.255, H*0.275, U*0.10, 22, 0);
+    const positions = [0.125, 0.311, 0.498, 0.686, 0.873];
+    const pw = U * 0.305;
+    for (let k = 0; k < 5; k++) hangPolaroid(k, w.X(positions[k]), w.WY(positions[k]), pw, 0.6);
+    ctx.save(); ctx.fillStyle = 'rgba(181,162,140,0.55)'; ctx.font = '600 ' + Math.round(U*0.019) + 'px ' + FONT_ENG; ctx.textBaseline = 'middle';
+    spaced(ctx, 'HONG 400 · POLAROID', W/2, H - U*0.032, U*0.005, 'center'); ctx.restore();
+  } else {
+    const w1 = drawWire(H*0.145, H*0.165, U*0.058, 15, 0);
+    const p1 = [0.175, 0.5, 0.825];
+    for (let k = 0; k < 3; k++) hangPolaroid(k, w1.X(p1[k]), w1.WY(p1[k]), U*0.315, 0.6);
+    const w2 = drawWire(H*0.505, H*0.528, U*0.055, 15, 5);
+    const p2 = [0.29, 0.71];
+    for (let k = 0; k < 2; k++) hangPolaroid(k + 3, w2.X(p2[k]), w2.WY(p2[k]), U*0.33, 2.2);
   }
 }
 
@@ -1337,7 +1369,7 @@ function drawMiniPolaroid(ctx, idx, x, y, w, rot, U){
   rr(ctx, -w/2, -h/2, w, h, w*0.015); ctx.fillStyle = '#fdf5e6'; ctx.fill(); ctx.restore();
   drawPhotoAt(ctx, idx, -w/2 + pad, -h/2 + pad, ph, ph, 1.04, 0.5, 0.5, w*0.006);
   ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '500 ' + Math.max(10, Math.round(w*0.058)) + 'px ' + FONT_SERIF;
+  fitShrink(ctx, captionAt(idx), 500, FONT_SERIF, Math.max(10, Math.round(w*0.058)), w - pad*2.6, Math.max(8, Math.round(w*0.042)));
   ctx.fillText(fitTextLine(ctx, captionAt(idx), w - pad*2.6), 0, h/2 - capH*0.5);
   ctx.restore();
   return h;
@@ -1369,7 +1401,7 @@ function gLetter(ctx, W, H, lt, dur, isPort, U){
 
   let textX, textW, textTop, textBottom;
   if (!isPort){
-    textX = cx + cw*0.415; textW = cw*0.54; textTop = cy + ch*0.20; textBottom = cy + ch*0.86;
+    textX = cx + cw*0.415; textW = cw*0.54; textTop = cy + ch*0.235; textBottom = cy + ch*0.86;
   } else {
     textX = cx + cw*0.085; textW = cw*0.83; textTop = cy + ch*0.31; textBottom = cy + ch*0.86;
   }
@@ -1440,9 +1472,11 @@ function gLetter(ctx, W, H, lt, dur, isPort, U){
 
 function gOutro(ctx, W, H, lt, dur, isPort, U){
   paintBlurBg(ctx, W, H, -1, lt, 0.62, 18);
+  ctx.fillStyle = 'rgba(38,22,11,0.44)'; ctx.fillRect(0, 0, W, H);
   let g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, 'rgba(30,18,9,0.30)'); g.addColorStop(0.5, 'rgba(20,12,7,0.25)'); g.addColorStop(1, 'rgba(10,6,3,0.78)');
+  g.addColorStop(0, 'rgba(34,20,10,0.26)'); g.addColorStop(0.5, 'rgba(22,13,7,0.18)'); g.addColorStop(1, 'rgba(10,6,3,0.76)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,150,60,0.12)'; ctx.fillRect(0, 0, W, H); ctx.restore();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   g = ctx.createRadialGradient(W*0.5, H*0.16, 0, W*0.5, H*0.16, U*0.9);
   g.addColorStop(0, 'rgba(255,190,100,0.40)'); g.addColorStop(0.4, 'rgba(244,150,60,0.14)'); g.addColorStop(1, 'rgba(244,150,60,0)');
@@ -1489,8 +1523,7 @@ function clsPolaroid(ctx, idx, cx, cy, w, rot, caption, U, opts){
   rr(ctx, -w/2, -h/2, w, h, w*0.022); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
   drawPhotoAt(ctx, idx, -w/2 + pad, -h/2 + pad, w - pad*2, ph, 1.04, 0.5, 0.45, w*0.01);
   if (caption){
-    const fs = Math.max(10, Math.round(w * 0.09));
-    ctx.font = '700 ' + fs + 'px ' + FONT_HAND;
+    const fs = fitShrink(ctx, caption, 700, FONT_HAND, Math.max(10, Math.round(w * 0.088)), w - pad*2.4, Math.max(9, Math.round(w * 0.054)));
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const txt = fitTextLine(ctx, caption, w - pad*2.4);
     const tw = Math.min(w - pad*2.4, ctx.measureText(txt).width);
@@ -1743,13 +1776,14 @@ function clHighlight(ctx, W, H, lt, dur, isPort, U){
       rr(ctx, -cw/2, -ch/2, cw, ch*0.085, U*0.03); ctx.fillStyle = it[2]; ctx.fill();
       drawWashi(ctx, 0, -ch/2, cw*0.46, U*0.062, 0, 'rgba(250,238,205,0.92)', 'plain', 0.95);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      fitFontSize(ctx, it[0], 800, U*0.115, cw*0.84, FONT_SANS);
-      ctx.fillStyle = CLS.ink; ctx.fillText(it[0], 0, ch*0.04);
-      ctx.fillStyle = it[2]; ctx.font = '700 ' + Math.round(U*0.034) + 'px ' + FONT_HAND;
-      ctx.fillText(fitTextLine(ctx, it[1], cw*0.86), 0, ch*0.30);
+      fitFontSize(ctx, it[0], 800, U*0.13, cw*0.84, FONT_SANS);
+      ctx.fillStyle = CLS.ink; ctx.fillText(it[0], 0, ch*0.03);
+      ctx.fillStyle = it[2];
+      fitShrink(ctx, it[1], 700, FONT_HAND, Math.round(U*0.052), cw*0.86, Math.round(U*0.036));
+      ctx.fillText(fitTextLine(ctx, it[1], cw*0.86), 0, ch*0.285);
       // dotted divider
-      ctx.strokeStyle = 'rgba(36,42,56,0.14)'; ctx.lineWidth = Math.max(1.2, U*0.002); ctx.setLineDash([U*0.008, U*0.008]);
-      ctx.beginPath(); ctx.moveTo(-cw*0.32, ch*0.185); ctx.lineTo(cw*0.32, ch*0.185); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(36,42,56,0.16)'; ctx.lineWidth = Math.max(1.2, U*0.002); ctx.setLineDash([U*0.008, U*0.008]);
+      ctx.beginPath(); ctx.moveTo(-cw*0.32, ch*0.175); ctx.lineTo(cw*0.32, ch*0.175); ctx.stroke(); ctx.setLineDash([]);
       ctx.restore();
     }
   } else {
@@ -1769,7 +1803,8 @@ function clHighlight(ctx, W, H, lt, dur, isPort, U){
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       fitFontSize(ctx, it[0], 800, U*0.10, cw*0.30, FONT_SANS);
       ctx.fillStyle = '#ffffff'; ctx.fillText(it[0], -cw/2 + cw*0.18, 0);
-      ctx.fillStyle = CLS.ink; ctx.font = '700 ' + Math.round(U*0.044) + 'px ' + FONT_HAND; ctx.textAlign = 'left';
+      ctx.fillStyle = CLS.ink; ctx.textAlign = 'left';
+      fitShrink(ctx, it[1], 700, FONT_HAND, Math.round(U*0.05), cw*0.55, Math.round(U*0.034));
       ctx.fillText(fitTextLine(ctx, it[1], cw*0.55), -cw/2 + cw*0.42, 0);
       drawWashi(ctx, 0, -ch/2, cw*0.26, U*0.055, 0, 'rgba(250,238,205,0.92)', 'plain', 0.95);
       ctx.restore();
@@ -1822,8 +1857,7 @@ function clGrid(ctx, W, H, lt, dur, isPort, U){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('0' + (k + 1), -cellW/2 + U*0.048, -cellH/2 + U*0.05);
     // caption chip inside bottom-left
-    const fs = Math.max(10, Math.round(U*0.032));
-    ctx.font = '700 ' + fs + 'px ' + FONT_HAND;
+    const fs = fitShrink(ctx, captionAt(k), 700, FONT_HAND, Math.max(10, Math.round(U*0.032)), cellW*0.78, Math.max(9, Math.round(U*0.022)));
     const txt = fitTextLine(ctx, captionAt(k), cellW*0.78);
     const tw = ctx.measureText(txt).width + U*0.028;
     rr(ctx, -cellW/2 + b + U*0.012, cellH/2 - b - U*0.012 - U*0.05, tw, U*0.05, U*0.014);
@@ -2059,7 +2093,7 @@ function dyEditorial(ctx, W, H, lt, dur, isPort, U){
 
   ctx.save(); ctx.shadowColor = 'rgba(30,35,40,0.16)'; ctx.shadowBlur = U*0.045; ctx.shadowOffsetY = U*0.018;
   rr(ctx, px - 6, py - 6, pw + 12, ph + 12, 3); ctx.fillStyle = DLY.white; ctx.fill(); ctx.restore();
-  drawPhotoAt(ctx, 1, px, py, pw, ph, 1.04 + 0.08*p, 0.5, 0.48, 2);
+  drawPhotoAt(ctx, 1, px, py, pw, ph, 1.04 + 0.08*p, 0.5, 0.72, 2);
   ctx.strokeStyle = 'rgba(31,36,44,0.08)'; ctx.lineWidth = 1; ctx.strokeRect(px - 6, py - 6, pw + 12, ph + 12);
 
   const capY = py + ph + U*(isPort ? 0.085 : 0.075);
@@ -2084,9 +2118,9 @@ function dyDiptych(ctx, W, H, lt, dur, isPort, U){
   }
   const mx = isPort ? W*0.075 : W*0.085;
   const pw = W - mx*2;
-  const ph = H*0.345;
-  const gap = H*0.085;
-  const y1 = H*0.085, y2 = y1 + ph + gap;
+  const ph = H*0.32;
+  const gap = H*0.12;
+  const y1 = H*0.095, y2 = y1 + ph + gap;
   const slides = [
     { x: mx, y: y1, idx: 2, time: 'AM 09:12', tag: 'MORNING' },
     { x: mx, y: y2, idx: 3, time: 'PM 05:40', tag: 'EVENING' }
@@ -2106,8 +2140,8 @@ function dyDiptych(ctx, W, H, lt, dur, isPort, U){
     ctx.fillText(fitTextLine(ctx, captionAt(s.idx), pw), s.x, s.y + ph + U*0.044);
     ctx.restore();
   }
-  ctx.save(); ctx.textAlign = 'right'; ctx.fillStyle = DLY.muted; ctx.font = '500 ' + Math.round(U*0.020) + 'px ' + FONT_SANS; ctx.textBaseline = 'middle';
-  spaced(ctx, (S.date || '') + '   ·   ' + (S.place || ''), W - mx, H*0.038, U*0.004, 'right');
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = DLY.muted; ctx.font = '500 ' + Math.round(U*0.020) + 'px ' + FONT_SANS; ctx.textBaseline = 'middle';
+  spaced(ctx, (S.date || '') + '   ·   ' + (S.place || ''), W/2, H*0.955, U*0.004, 'center');
   ctx.restore();
 }
 
