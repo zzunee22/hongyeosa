@@ -180,6 +180,20 @@ textarea.inp{resize:vertical;min-height:92px;font-family:var(--serif)}
 .music-orig{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:9px 12px;border:1px solid var(--accent);border-radius:11px;background:var(--accent-soft)}
 .music-orig b{font-size:13px;color:var(--accent);font-weight:700}
 .music-orig span{font-size:12px;color:var(--muted)}
+/* new original MP3 player card */
+.bgm-card{display:flex;flex-direction:column;gap:6px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.bgm-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bgm-name{font:700 14px/1.3 var(--serif);color:var(--ink)}
+.bgm-eq{display:inline-flex;align-items:flex-end;gap:2px;height:16px;flex:0 0 auto}
+.bgm-eq i{display:block;width:3px;height:5px;border-radius:2px;background:var(--accent);opacity:.42}
+.bgm-card.playing .bgm-eq i{opacity:1;animation:bgmEq .9s ease-in-out infinite}
+.bgm-card.playing .bgm-eq i:nth-child(2){animation-duration:.7s;animation-delay:.12s}
+.bgm-card.playing .bgm-eq i:nth-child(3){animation-duration:1.05s;animation-delay:.24s}
+.bgm-card.playing .bgm-eq i:nth-child(4){animation-duration:.8s;animation-delay:.36s}
+@keyframes bgmEq{0%,100%{height:4px}50%{height:15px}}
+.bgm-sub{font-size:12px;color:var(--muted)}
+.bgm-state{font-size:12px;color:var(--dim)}
+.bgm-state b{color:var(--accent);font-weight:700}
 
 /* toast */
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:400;max-width:min(92vw,480px);padding:11px 18px;border-radius:999px;background:var(--surface);border:1px solid var(--accent);color:var(--ink);font-size:13.5px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);text-align:center}
@@ -304,19 +318,26 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
     </div>
 
     <details class="fold" id="foldMusic">
-      <summary><span>🎵 배경 음악</span><em id="musicSummary">따뜻한 햇살 피아노</em></summary>
+      <summary><span>🎵 배경 음악</span><em id="musicSummary">따뜻한 피아노·첼로 (원곡)</em></summary>
       <div class="fold-body">
-        <div class="music-orig" id="musicOrig"><b>자체 작곡 · 저작권 걱정 없음</b><span>이 앱을 위해 새로 만든 오리지널 3곡</span></div>
+        <div class="music-orig" id="musicOrig"><b>새로 만든 오리지널 MP3 · 저작권 걱정 없음</b><span>이 앱을 위해 새로 작곡한 스튜디오 음원 2곡</span></div>
+        <div class="bgm-card" id="bgmCard" aria-live="polite">
+          <div class="bgm-top">
+            <span class="bgm-name" id="bgmName">따뜻한 피아노·첼로 (원곡)</span>
+            <span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <span class="bgm-sub" id="bgmSub">70초 · 잔잔한 피아노와 첼로가 흐르는 졸업 발라드</span>
+          <span class="bgm-state" id="bgmState">MP3 원곡을 불러오는 중…</span>
+        </div>
         <div class="chips" id="musicChips">
-          <button type="button" data-music="piano" aria-pressed="true">따뜻한 햇살 피아노</button>
-          <button type="button" data-music="chime" aria-pressed="false">맑은 종소리 오르골</button>
-          <button type="button" data-music="strings" aria-pressed="false">노을빛 앰비언트 패드</button>
+          <button type="button" data-music="piano" aria-pressed="true">따뜻한 피아노·첼로 (원곡)</button>
+          <button type="button" data-music="youth" aria-pressed="false">청춘 어쿠스틱·오르골 (원곡)</button>
           <button type="button" data-music="none" aria-pressed="false">음악 없음</button>
           <button type="button" data-music="custom" id="chipCustom" aria-pressed="false" hidden>내 음악</button>
         </div>
         <div class="row-between"><label for="volRange" class="lab">음악 크기</label><span id="volVal" class="val">65%</span></div>
         <input id="volRange" type="range" min="0" max="100" step="5" value="65" aria-label="음악 크기">
-        <p class="note">기본 3곡은 모두 <b>자체 작곡 · 저작권 걱정 없음</b> 오리지널 음악이에요(외부 음원·멜로디 복사 없음). MP3·M4A·WAV를 넣으면 내 음악으로 재생돼요.</p>
+        <p class="note">기본 2곡은 이 앱을 위해 새로 작곡해 <b>진짜 MP3 파일</b>로 담은 <b>오리지널 원곡</b>이에요(저작권 걱정 없음). MP3·M4A·WAV를 넣으면 내 음악으로 재생돼요.</p>
       </div>
     </details>
 
@@ -472,9 +493,29 @@ const PAL = { bg:'#140f0b', amber:'#f4a638', amberL:'#ffc46b', cream:'#fbf2e4', 
 const CLS = { paper:'#faf5eb', paper2:'#f2ead9', ink:'#242a38', sky:'#4d8ef7', skyD:'#3f7de0', butter:'#f5b841', coral:'#ef7c6b', muted:'#6d7688', white:'#ffffff' };
 const DLY = { alabaster:'#f6f3ee', slate:'#1f242c', sage:'#6f8578', white:'#fffdf9', muted:'#8a8f92', ink:'#262b32' };
 
+/* ============================================================
+   기본 배경음악 — 새로 만든 오리지널 MP3 2곡 (저작권 걱정 없음)
+   기본 엔진은 진짜 MP3 파일이고, MP3를 불러오지 못했을 때만 Web Audio 신스가 안전망으로 울린다.
+   ============================================================ */
+const BGM_LIVE_BASE = 'https://zzunee22.github.io/hongyeosa/magazine/';
+const BGM_LIB = {
+  piano: {
+    file: 'assets/bgm-grad-piano.mp3',
+    label: '따뜻한 피아노·첼로 (원곡)',
+    desc: '70초 · 잔잔한 피아노와 첼로가 흐르는 졸업 발라드',
+    synth: 'piano'
+  },
+  youth: {
+    file: 'assets/bgm-youth-acoustic.mp3',
+    label: '청춘 어쿠스틱·오르골 (원곡)',
+    desc: '80초 · 밝은 어쿠스틱 기타와 오르골이 반짝이는 청춘 사운드',
+    synth: 'chime'
+  }
+};
+
 const MODES = {
   grad: {
-    tab: '🎓 졸업 필름', brand: '졸업 필름', fileName: '졸업필름_2027', themeColor: '#140f0b', music: 'piano',
+    tab: '🎓 졸업 필름', brand: '졸업 필름', fileName: '졸업필름_2027', themeColor: '#140f0b', music: 'piano',  /* bgm-grad-piano.mp3 */
     title: '졸업', subtitle: '우리의 가장 눈부신 계절', label: 'CLASS OF 2027', place: DEFAULT_SCHOOL_PLACE, date: '2027. 01. 01', closing: '졸업을 축하해',
     letter: '서툴렀기에 더 빛났고, 함께였기에 아름다웠던 날들.\n교복 주머니 속 작은 메모처럼,\n우리가 함께 웃고 고민한 모든 계절이\n오래도록 따뜻한 문장으로 남기를 바랍니다.\n\n새로운 첫 페이지를 진심으로 축하해.',
     h1v: '365', h1l: '함께한 날', h2v: '24', h2l: '남긴 순간', h3v: '∞', h3l: '앞으로의 꿈',
@@ -483,11 +524,14 @@ const MODES = {
       { src: 'assets/grad-1.jpg', cap: '푸른 하늘로 날린 우리의 꿈' },
       { src: 'assets/grad-3.jpg', cap: '벚꽃 핀 교정의 봄날' },
       { src: 'assets/grad-2.jpg', cap: '책상 위에 놓인 졸업장과 꽃다발' },
-      { src: 'assets/grad-4.jpg', cap: '불빛 아래 걸어 둔 우리의 추억' }
+      { src: 'assets/grad-4.jpg', cap: '불빛 아래 걸어 둔 우리의 추억' },
+      { src: 'assets/grad-6.jpg', cap: '붉은 암실 불빛 아래 천천히 나타난 순간' },
+      { src: 'assets/grad-7.jpg', cap: '하늘로 날아오른 우리의 졸업모' },
+      { src: 'assets/grad-8.jpg', cap: '불꽃으로 빛난 마지막 밤' }
     ]
   },
   class: {
-    tab: '🏫 학급 필름', brand: '학급 필름', fileName: '학급필름_2027', themeColor: '#faf5eb', music: 'chime',
+    tab: '🏫 학급 필름', brand: '학급 필름', fileName: '학급필름_2027', themeColor: '#faf5eb', music: 'youth',  /* bgm-youth-acoustic.mp3 */
     title: '우리 반', subtitle: '함께 쓴 1년의 페이지', label: 'OUR CLASS 2027', place: '3학년 2반 교실', date: '2026 — 2027', closing: '함께여서 고마웠어',
     letter: '매일 아침 같은 교실에서 시작해\n서로의 웃음으로 가득 채운 한 해.\n크고 작은 행사도, 평범한 쉬는 시간도\n여러분과 함께라서 특별한 기억이 되었어.\n\n언제 꺼내 봐도 미소 지을 수 있는\n우리 반의 페이지를 여기 남깁니다.',
     h1v: '365', h1l: '일 함께한 교실', h2v: '24', h2l: '개의 반짝인 순간', h3v: '∞', h3l: '우리의 우정',
@@ -500,7 +544,7 @@ const MODES = {
     ]
   },
   daily: {
-    tab: '🌿 일상 필름', brand: '일상 필름', fileName: '일상필름_2027', themeColor: '#f6f3ee', music: 'strings',
+    tab: '🌿 일상 필름', brand: '일상 필름', fileName: '일상필름_2027', themeColor: '#f6f3ee', music: 'youth',  /* bgm-youth-acoustic.mp3 */
     title: '일상', subtitle: '오늘의 온도를 담아', label: 'DAILY ARCHIVE', place: '홍쌤의 일상 노트', date: '2027. 01. 01', closing: '오늘도 좋은 하루',
     letter: '특별한 날이 아니어도 괜찮아요.\n따뜻한 커피 한 잔, 창밖의 하늘,\n오래 기억하고 싶은 오늘의 공기를\n가볍게 한 편의 필름으로 남겨 봅니다.\n\n스쳐 가는 작은 순간들이 모여\n결국 나를 이루는 이야기가 됩니다.',
     h1v: '24h', h1l: '오늘의 조각', h2v: '04', h2l: '좋아하는 장면', h3v: 'NOW', h3l: '지금 이 순간',
@@ -545,6 +589,12 @@ let EXPORT_DATA = readFilmData();
 const media = new Map();        // id -> { img, blob, url, thumbUrl, w, h, key }
 const audioBufs = new Map();    // key -> AudioBuffer
 const audioBlobMap = new Map(); // key -> Blob
+const bgmBufs = {};             // style -> 재생용으로 디코딩한 MP3 AudioBuffer
+const bgmArray = {};            // style -> MP3 원본 ArrayBuffer
+const bgmBlobs = {};            // style -> MP3 Blob
+const bgmPromises = {};         // style -> 로딩 Promise
+const bgmFail = {};             // style -> MP3 로드 실패 여부(신스 안전망)
+const bgmRemoteUrl = {};        // style -> 단독 HTML에 링크된 원격 MP3 주소(폴백)
 const dataUrlCache = new Map(); // photo id -> dataURL
 const savedImg = {};            // persisted blob flags
 const blurCache = new Map();
@@ -632,6 +682,29 @@ function photoKeyAt(i){
   const n = S.photos.length;
   if (!n) return 'none';
   return S.photos[((i % n) + n) % n].id;
+}
+
+/* 샘플 사진을 파일 이름(src)으로 찾는다 — 예시 구성이 바뀌어도 장면이 엉키지 않게. */
+function photoIdxFor(src, fallback){
+  const n = S.photos.length;
+  if (!n) return -1;
+  for (let i = 0; i < n; i++){
+    const p = S.photos[i];
+    if (p && p.src === src) return i;
+  }
+  return normIdx(fallback == null ? 0 : fallback);
+}
+function sampleIndexSeq(srcs){
+  const out = [];
+  for (let i = 0; i < srcs.length; i++){
+    let found = -1;
+    for (let k = 0; k < S.photos.length; k++){
+      if (S.photos[k] && S.photos[k].src === srcs[i]){ found = k; break; }
+    }
+    if (found < 0) return null;
+    out.push(found);
+  }
+  return out;
 }
 
 function drawPhotoAt(ctx, i, x, y, w, h, zoom, ax, ay, radius){
@@ -968,7 +1041,7 @@ function drawBadge(ctx, x, y, text, fs, bg, fg, rotDeg, U){
    ============================================================ */
 function gCamera(ctx, W, H, lt, dur, isPort, U){
   const p = CL(lt / dur);
-  paintBlurBg(ctx, W, H, 0, lt, 0.95, 18);
+  paintBlurBg(ctx, W, H, photoIdxFor('assets/grad-5.jpg', 0), lt, 0.95, 18);
   let g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, 'rgba(26,16,9,0.24)'); g.addColorStop(0.42, 'rgba(20,12,7,0.04)');
   g.addColorStop(0.72, 'rgba(16,10,6,0.50)'); g.addColorStop(1, 'rgba(11,6,3,0.88)');
@@ -1075,7 +1148,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
     const cx = W*0.045, cy = H*0.075, cw = W*0.475, ch = H*0.85;
     drawDarkCard(ctx, cx, cy, cw, ch, U);
     const px = W*0.548, py = H*0.085, pw = W*0.407, ph = H*0.83;
-    drawFramedPhoto(ctx, 0, px, py, pw, ph, 1.05 + p*0.10, 0.5, 0.45, U, 0, -0.008*p);
+    drawFramedPhoto(ctx, photoIdxFor('assets/grad-1.jpg', 0), px, py, pw, ph, 1.05 + p*0.10, 0.5, 0.45, U, 0, -0.008*p);
     const tx = cx + cw*0.105, tw = cw*0.79;
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = PAL.amberL; ctx.font = '600 ' + Math.round(U*0.028) + 'px ' + FONT_ENG;
@@ -1099,7 +1172,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
     const cx = W*0.06, cy = H*(r45 ? 0.05 : 0.055), cw = W*0.88, ch = H*(r45 ? 0.43 : 0.40);
     drawDarkCard(ctx, cx, cy, cw, ch, U);
     const px = W*0.075, py = H*(r45 ? 0.51 : 0.48), pw = W*0.85, ph = H*(r45 ? 0.44 : 0.445);
-    drawFramedPhoto(ctx, 0, px, py, pw, ph, 1.05 + p*0.10, 0.5, 0.45, U, 0, -0.008*p);
+    drawFramedPhoto(ctx, photoIdxFor('assets/grad-1.jpg', 0), px, py, pw, ph, 1.05 + p*0.10, 0.5, 0.45, U, 0, -0.008*p);
     const tx = cx + cw*0.07, tw = cw*0.86;
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = PAL.amberL; ctx.font = '600 ' + Math.round(U*(r45 ? 0.026 : 0.028)) + 'px ' + FONT_ENG;
@@ -1126,6 +1199,12 @@ function gFilmstrip(ctx, W, H, lt, dur, isPort, U){
   const n = Math.max(1, S.photos.length);
   const filmBg = '#18100b';
   const fr = Math.floor(lt * 24);
+  /* 35mm 필름 순서: grad-1 → grad-3 → grad-7 → grad-2 → grad-8 (예시 사진일 때만) */
+  const seq = sampleIndexSeq(['assets/grad-1.jpg','assets/grad-3.jpg','assets/grad-7.jpg','assets/grad-2.jpg','assets/grad-8.jpg']);
+  const pickIdx = function(base, k){
+    if (seq) return seq[(((base + k) % seq.length) + seq.length) % seq.length];
+    return base + k;
+  };
 
   if (!isPort){
     const stripH = H*0.62, stripY = (H - stripH)/2;
@@ -1162,7 +1241,7 @@ function gFilmstrip(ctx, W, H, lt, dur, isPort, U){
     for (let k = -1; k <= lastK; k++){
       const fx = k*pitch - off;
       if (fx > W + U*0.02 || fx + frameW < -U*0.02) continue;
-      const idx = baseIdx + k;
+      const idx = pickIdx(baseIdx, k);
       const fy = stripY + edgeH + U*0.01;
       rr(ctx, fx - U*0.012, fy - U*0.012, frameW + U*0.024, frameH + U*0.024, U*0.012);
       ctx.fillStyle = '#0a0604'; ctx.fill();
@@ -1244,7 +1323,7 @@ function gFilmstrip(ctx, W, H, lt, dur, isPort, U){
     for (let k = -1; k <= lastK; k++){
       const fy = k*pitch - off;
       if (fy > H + U*0.02 || fy + frameH < -U*0.02) continue;
-      const idx = baseIdx + k;
+      const idx = pickIdx(baseIdx, k);
       const fx = stripX + edgeW + U*0.01;
       rr(ctx, fx - U*0.012, fy - U*0.012, frameW + U*0.024, frameH + U*0.024, U*0.012);
       ctx.fillStyle = '#0a0604'; ctx.fill();
@@ -1275,6 +1354,345 @@ function gFilmstrip(ctx, W, H, lt, dur, isPort, U){
     ctx.fillRect(stripX, 0, stripW, H);
     ctx.restore();
   }
+}
+
+/* ── NEW · 붉은 암실(다크룸) — 세이프라이트 아래 서서히 현상되는 인화지 두 장 ── */
+function gDarkroom(ctx, W, H, lt, dur, isPort, U){
+  const r45 = Math.abs(W/H - 0.8) < 0.03;
+  const bgIdx = photoIdxFor('assets/grad-6.jpg', -1);
+  paintBlurBg(ctx, W, H, bgIdx, lt, 0.58, 20);
+  ctx.fillStyle = 'rgba(18,2,2,0.44)'; ctx.fillRect(0, 0, W, H);
+  let g = ctx.createRadialGradient(W*0.5, H*0.06, 0, W*0.5, H*0.12, Math.max(W,H)*0.92);
+  g.addColorStop(0, 'rgba(255,42,34,0.40)'); g.addColorStop(0.42, 'rgba(190,20,22,0.18)'); g.addColorStop(1, 'rgba(60,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  /* 세이프라이트(붉은 램프) */
+  const lx = W*0.5, ly = H*0.062, lw = U*0.20, lh = U*0.050;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const lg = ctx.createRadialGradient(lx, ly + lh*0.9, 0, lx, ly + lh*0.9, U*0.78);
+  lg.addColorStop(0, 'rgba(255,66,46,' + (0.46 + 0.05*Math.sin(lt*1.4)).toFixed(3) + ')');
+  lg.addColorStop(0.30, 'rgba(230,24,22,0.20)');
+  lg.addColorStop(1, 'rgba(120,0,0,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.72)'; ctx.shadowBlur = U*0.03; ctx.shadowOffsetY = U*0.01;
+  rr(ctx, lx - lw/2, ly - lh/2, lw, lh, lh*0.24);
+  const hg = ctx.createLinearGradient(0, ly - lh/2, 0, ly + lh/2);
+  hg.addColorStop(0, '#3b2a25'); hg.addColorStop(1, '#1a100e');
+  ctx.fillStyle = hg; ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const bulbGlow = ctx.createRadialGradient(lx, ly + lh*0.55, 0, lx, ly + lh*0.55, lw*0.38);
+  bulbGlow.addColorStop(0, 'rgba(255,158,124,0.95)'); bulbGlow.addColorStop(0.34, 'rgba(255,50,34,0.85)'); bulbGlow.addColorStop(1, 'rgba(255,30,20,0)');
+  ctx.fillStyle = bulbGlow;
+  ctx.beginPath(); ctx.ellipse(lx, ly + lh*0.56, lw*0.38, lh*0.44, 0, 0, 6.283); ctx.fill();
+  ctx.restore();
+
+  /* 상단 라벨 */
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  const labY = H*0.145;
+  ctx.fillStyle = 'rgba(255,126,100,0.9)'; ctx.font = '600 ' + Math.round(U*0.021) + 'px ' + FONT_ENG;
+  ctx.textAlign = 'left'; spaced(ctx, 'DARKROOM · RED SAFELIGHT', W*0.058, labY, U*0.006);
+  ctx.fillStyle = 'rgba(255,178,148,0.9)';
+  ctx.textAlign = 'right'; spaced(ctx, 'HONG 400 · 2 PRINTS', W - W*0.058, labY, U*0.005, 'right');
+  ctx.restore();
+
+  /* 현상 트레이 */
+  let tx, ty, tw, th;
+  if (!isPort){ tx = W*0.13; ty = H*0.335; tw = W*0.74; th = H*0.545; }
+  else if (r45){ tx = W*0.07; ty = H*0.335; tw = W*0.86; th = H*0.49; }
+  else { tx = W*0.055; ty = H*0.32; tw = W*0.89; th = H*0.49; }
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = U*0.085; ctx.shadowOffsetY = U*0.032;
+  rr(ctx, tx, ty, tw, th, U*0.045);
+  const rim = ctx.createLinearGradient(0, ty, 0, ty + th);
+  rim.addColorStop(0, '#c07a68'); rim.addColorStop(0.45, '#8c443a'); rim.addColorStop(1, '#4a1f1a');
+  ctx.fillStyle = rim; ctx.fill();
+  ctx.restore();
+  const inset = U*0.030;
+  rr(ctx, tx + inset, ty + inset, tw - inset*2, th - inset*2, U*0.032);
+  const wall = ctx.createLinearGradient(0, ty, 0, ty + th);
+  wall.addColorStop(0, '#4f1813'); wall.addColorStop(1, '#260a08');
+  ctx.fillStyle = wall; ctx.fill();
+
+  /* 약품 액체 */
+  const lx0 = tx + inset*1.5, ly0 = ty + inset*1.7, lw0 = tw - inset*3, lh0 = th - inset*2.9;
+  ctx.save();
+  rr(ctx, lx0, ly0, lw0, lh0, U*0.026); ctx.clip();
+  const liq = ctx.createLinearGradient(lx0, ly0, lx0 + lw0, ly0 + lh0);
+  liq.addColorStop(0, '#2a0a0b'); liq.addColorStop(0.45, '#66130f'); liq.addColorStop(1, '#8f1e16');
+  ctx.fillStyle = liq; ctx.fillRect(lx0, ly0, lw0, lh0);
+  const gloss0 = ctx.createRadialGradient(W*0.5, ly0 + lh0*0.02, 0, W*0.5, ly0 + lh0*0.06, lw0*0.62);
+  gloss0.addColorStop(0, 'rgba(255,96,68,0.24)'); gloss0.addColorStop(1, 'rgba(255,96,68,0)');
+  ctx.fillStyle = gloss0; ctx.fillRect(lx0, ly0, lw0, lh0);
+  ctx.restore();
+
+  /* 인화지 한 장 — 처음엔 빈 종이, 시간이 지나며 사진이 나타난다 */
+  function drawPrint(idx, cx, cy, pw, ph, rotDeg, delay){
+    if (idx < 0) return;
+    const k = easeInOut(CL((lt - delay) / 3.4));
+    const bob = Math.sin(lt*1.15 + delay*2.1) * U*0.0065;
+    const drift = Math.cos(lt*0.9 + delay*1.3) * U*0.004;
+    const rot = rotDeg * Math.PI/180 + Math.sin(lt*0.6 + delay) * 0.014;
+    const pad = pw*0.055;
+    const photoW = pw - pad*2, photoH = ph - pad*2 - ph*0.135;
+    const capH = ph*0.135;
+    ctx.save();
+    ctx.translate(cx + drift, cy + bob); ctx.rotate(rot);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.58)'; ctx.shadowBlur = U*0.035; ctx.shadowOffsetY = U*0.012;
+    rr(ctx, -pw/2, -ph/2, pw, ph, U*0.008);
+    const pg = ctx.createLinearGradient(-pw/2, -ph/2, pw/2, ph/2);
+    pg.addColorStop(0, '#f7e0d2'); pg.addColorStop(1, '#d9b3a1');
+    ctx.fillStyle = pg; ctx.fill();
+    ctx.restore();
+    const px = -pw/2 + pad, py = -ph/2 + pad;
+    drawPhotoAt(ctx, idx, px, py, photoW, photoH, 1.10 - 0.05*k, 0.5, 0.46, pw*0.006);
+    ctx.save(); rr(ctx, px, py, photoW, photoH, pw*0.006); ctx.clip();
+    /* 현상 전 빈 인화지 → 서서히 사라짐 */
+    ctx.fillStyle = 'rgba(246,218,202,' + (0.93 * (1 - k)).toFixed(3) + ')';
+    ctx.fillRect(px, py, photoW, photoH);
+    /* 붉은 세이프라이트 색번짐 */
+    ctx.fillStyle = 'rgba(255,48,34,' + (0.15 + 0.09*(1 - k)).toFixed(3) + ')';
+    ctx.fillRect(px, py, photoW, photoH);
+    /* 젖은 인화지의 번들거림 */
+    const wet = ctx.createLinearGradient(px, py, px + photoW, py + photoH);
+    wet.addColorStop(0, 'rgba(255,206,186,0.22)'); wet.addColorStop(0.38, 'rgba(255,206,186,0.02)'); wet.addColorStop(1, 'rgba(255,128,104,0.14)');
+    ctx.fillStyle = wet; ctx.fillRect(px, py, photoW, photoH);
+    const vg = ctx.createLinearGradient(px, py, px, py + photoH);
+    vg.addColorStop(0, 'rgba(30,0,0,0.26)'); vg.addColorStop(0.24, 'rgba(30,0,0,0)'); vg.addColorStop(0.80, 'rgba(30,0,0,0)'); vg.addColorStop(1, 'rgba(30,0,0,0.28)');
+    ctx.fillStyle = vg; ctx.fillRect(px, py, photoW, photoH);
+    ctx.restore();
+    rr(ctx, px, py, photoW, photoH, pw*0.006);
+    ctx.strokeStyle = 'rgba(255,154,124,0.34)'; ctx.lineWidth = Math.max(1, U*0.0016); ctx.stroke();
+    ctx.fillStyle = 'rgba(72,22,16,0.88)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    fitShrink(ctx, captionAt(idx), 600, FONT_SERIF, Math.max(9, Math.round(pw*0.074)), pw - pad*2.2, Math.max(8, Math.round(pw*0.050)));
+    ctx.fillText(fitTextLine(ctx, captionAt(idx), pw - pad*2.2), 0, ph/2 - capH*0.48);
+    ctx.restore();
+  }
+
+  const idxA = photoIdxFor('assets/grad-7.jpg', 6);
+  const idxB = photoIdxFor('assets/grad-2.jpg', 3);
+  const liqCx = lx0 + lw0/2, liqCy = ly0 + lh0/2;
+  if (!isPort || r45){
+    const pw = lw0 * (r45 ? 0.415 : 0.400), ph = pw * 0.72;
+    drawPrint(idxA, liqCx - pw*0.52, liqCy - lh0*0.03, pw, ph, -5.0, 0.25);
+    drawPrint(idxB, liqCx + pw*0.52, liqCy + lh0*0.05, pw, ph, 4.0, 0.85);
+  } else {
+    const pw = lw0 * 0.62, ph = pw * 0.70;
+    drawPrint(idxA, liqCx - lw0*0.02, liqCy - lh0*0.235, pw, ph, -3.5, 0.25);
+    drawPrint(idxB, liqCx + lw0*0.03, liqCy + lh0*0.235, pw, ph, 3.0, 0.85);
+  }
+
+  /* 액체 물결 하이라이트 */
+  ctx.save();
+  rr(ctx, lx0, ly0, lw0, lh0, U*0.026); ctx.clip();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 7; i++){
+    const yy = ly0 + lh0 * (0.10 + i*0.128) + Math.sin(lt*0.9 + i*1.3) * U*0.008;
+    const a = 0.055 + 0.04 * Math.sin(lt*1.3 + i*0.9);
+    if (a <= 0.008) continue;
+    ctx.strokeStyle = 'rgba(255,126,100,' + a.toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1.2, U*0.0022);
+    ctx.beginPath();
+    for (let s = 0; s <= 1.0001; s += 0.05){
+      const wx = lx0 + s*lw0;
+      const wy = yy + Math.sin(s*9.5 + lt*1.6 + i*1.1) * U*0.006;
+      if (s === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  /* 현상 진행 표시 + 붉은 비네트 */
+  const dev = easeInOut(CL((lt - 0.35) / 3.9));
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(255,150,122,0.82)'; ctx.font = '600 ' + Math.round(U*0.021) + 'px ' + FONT_ENG;
+  spaced(ctx, 'DEVELOPING · ' + String(Math.round(dev*100)).padStart(3, ' ') + '%  ·  ' + dateStamp(), W/2, H - U*0.045, U*0.005, 'center');
+  ctx.restore();
+  const rv = ctx.createRadialGradient(W/2, H*0.5, Math.min(W,H)*0.30, W/2, H*0.5, Math.max(W,H)*0.78);
+  rv.addColorStop(0, 'rgba(40,0,0,0)'); rv.addColorStop(0.62, 'rgba(46,2,2,0.26)'); rv.addColorStop(1, 'rgba(20,0,0,0.82)');
+  ctx.fillStyle = rv; ctx.fillRect(0, 0, W, H);
+  drawBokeh(ctx, W, H, lt, { count: 12, alpha: 0.24, seed: 31, yRange: [0.0, 1.0] });
+}
+
+/* ── NEW · 연속 촬영 — 뷰파인더 너머 컨택트 시트에 여섯 순간이 연달아 찰칵 ── */
+function gBurst(ctx, W, H, lt, dur, isPort, U){
+  const seq = sampleIndexSeq(['assets/grad-1.jpg','assets/grad-7.jpg','assets/grad-8.jpg','assets/grad-2.jpg','assets/grad-3.jpg','assets/grad-5.jpg']);
+  const N = 6;
+  const frames = [];
+  for (let k = 0; k < N; k++) frames.push(seq ? seq[k] : normIdx(k));
+  const snapT = function(k){ return 0.22 + k * 0.50; };
+  let cur = 0;
+  for (let k = 0; k < N; k++){ if (lt >= snapT(k)) cur = k + 1; }
+  cur = Math.max(1, Math.min(N, cur));
+
+  /* 어두운 뷰파인더 배경 */
+  paintBlurBg(ctx, W, H, frames[cur - 1], lt, 0.34, 26);
+  ctx.fillStyle = 'rgba(12,8,5,0.64)'; ctx.fillRect(0, 0, W, H);
+  let g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgba(30,18,9,0.36)'); g.addColorStop(0.5, 'rgba(10,7,4,0.10)'); g.addColorStop(1, 'rgba(6,4,2,0.64)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  /* 셔터 찰칵 순간의 카메라 흔들림 */
+  let shakeX = 0, shakeY = 0;
+  for (let k = 0; k < N; k++){
+    const dt = lt - snapT(k);
+    if (dt >= 0 && dt < 0.18){
+      const f = Math.pow(1 - dt/0.18, 2);
+      shakeX += (hash(k*3.1 + 7) - 0.5) * U*0.014 * f;
+      shakeY += (hash(k*5.7 + 3) - 0.5) * U*0.014 * f;
+    }
+  }
+
+  const cols = isPort ? 2 : 3, rows = isPort ? 3 : 2;
+  const topBar = U*0.075, botBar = U*0.085;
+  const sheetW = isPort ? W*0.84 : W*0.76;
+  const sheetH = isPort ? H*0.64 : H*0.62;
+  const sx = (W - sheetW)/2;
+  const sy = topBar + (H - topBar - botBar - sheetH)*0.42;
+  const gap = U * 0.020;
+  const cw = (sheetW - gap*(cols - 1)) / cols;
+  const ch = (sheetH - gap*(rows - 1)) / rows;
+
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
+  const push = 1 + 0.035 * easeInOut(CL(lt / dur));
+  ctx.translate(W/2, H/2); ctx.scale(push, push); ctx.translate(-W/2, -H/2);
+
+  const pad = U*0.008, labelH = U*0.040;
+  for (let k = 0; k < N; k++){
+    const r = Math.floor(k / cols), c = k % cols;
+    const x = sx + c*(cw + gap), y = sy + r*(ch + gap);
+    const t0 = snapT(k);
+    const a = easeOut(CL((lt - t0) / 0.26));
+    ctx.save();
+    if (a <= 0.001){
+      ctx.setLineDash([U*0.008, U*0.008]);
+      ctx.strokeStyle = 'rgba(244,166,56,0.26)'; ctx.lineWidth = Math.max(1.2, U*0.0022);
+      rr(ctx, x, y, cw, ch, U*0.012); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(244,166,56,0.32)'; ctx.font = '600 ' + Math.round(U*0.026) + 'px ' + FONT_ENG;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(k + 1).padStart(2, '0'), x + cw/2, y + ch/2);
+      ctx.restore();
+      continue;
+    }
+    const cx0 = x + cw/2, cy0 = y + ch/2;
+    const pop = 1 + (1 - a) * 0.10;
+    ctx.translate(cx0, cy0); ctx.scale(pop, pop); ctx.translate(-cx0, -cy0);
+    ctx.globalAlpha = 0.12 + 0.88 * a;
+    /* 인화지 프레임 */
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = U*0.028; ctx.shadowOffsetY = U*0.010;
+    rr(ctx, x, y, cw, ch, U*0.012);
+    const fg = ctx.createLinearGradient(x, y, x, y + ch);
+    fg.addColorStop(0, '#fbf3e6'); fg.addColorStop(1, '#ecdfc9');
+    ctx.fillStyle = fg; ctx.fill();
+    ctx.restore();
+    const pw = cw - pad*2, ph = ch - pad*2 - labelH;
+    drawPhotoAt(ctx, frames[k], x + pad, y + pad, pw, ph, 1.18 - 0.12*a + 0.02*Math.sin(lt*0.8 + k), 0.5, 0.48, U*0.006);
+    ctx.save(); rr(ctx, x + pad, y + pad, pw, ph, U*0.006); ctx.clip();
+    ctx.fillStyle = 'rgba(255,150,70,0.07)'; ctx.fillRect(x + pad, y + pad, pw, ph);
+    if (k === cur - 1) { ctx.fillStyle = 'rgba(255,236,200,0.10)'; ctx.fillRect(x + pad, y + pad, pw, ph); }
+    ctx.restore();
+    /* 프레임 번호 + 캡션 */
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    const numTxt = String(k + 1).padStart(2, '0') + 'A';
+    ctx.font = '700 ' + Math.round(U*0.022) + 'px ' + FONT_ENG;
+    ctx.fillStyle = '#b06e1c';
+    const labelY = y + ch - pad - labelH*0.42;
+    ctx.fillText(numTxt, x + pad + 2, labelY);
+    const nw = ctx.measureText(numTxt).width;
+    ctx.font = '500 ' + Math.round(U*0.019) + 'px ' + FONT_SERIF;
+    ctx.fillStyle = 'rgba(58,42,28,0.84)';
+    ctx.fillText(fitTextLine(ctx, captionAt(frames[k]), pw - nw - U*0.022), x + pad + nw + U*0.012, labelY);
+    /* 테두리 */
+    rr(ctx, x, y, cw, ch, U*0.012);
+    ctx.strokeStyle = (k === cur - 1) ? 'rgba(244,166,56,0.95)' : 'rgba(251,242,228,0.26)';
+    ctx.lineWidth = (k === cur - 1) ? Math.max(2, U*0.0035) : Math.max(1, U*0.0018);
+    ctx.stroke();
+    /* 셔터 플래시 */
+    const fl = Math.max(0, 1 - (lt - t0) / 0.26);
+    if (fl > 0.001){
+      ctx.save(); rr(ctx, x, y, cw, ch, U*0.012); ctx.clip();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(255,244,224,' + (0.78 * fl * fl).toFixed(3) + ')';
+      ctx.fillRect(x, y, cw, ch);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* 뷰파인더 코너 브래킷 + 중앙 AF 브래킷 */
+  ctx.save();
+  ctx.strokeStyle = 'rgba(251,242,228,0.78)';
+  ctx.lineWidth = Math.max(2, U*0.0042); ctx.lineCap = 'square'; ctx.lineJoin = 'miter';
+  const bi = U*0.028, bl = U*0.055;
+  const bx0 = sx - bi, by0 = sy - bi, bx1 = sx + sheetW + bi, by1 = sy + sheetH + bi;
+  const corners = [[bx0, by0, 1, 1], [bx1, by0, -1, 1], [bx0, by1, 1, -1], [bx1, by1, -1, -1]];
+  for (let i = 0; i < corners.length; i++){
+    const cn = corners[i];
+    ctx.beginPath(); ctx.moveTo(cn[0] + cn[2]*bl, cn[1]); ctx.lineTo(cn[0], cn[1]); ctx.lineTo(cn[0], cn[1] + cn[3]*bl); ctx.stroke();
+  }
+  const afW = U*0.060, afH = U*0.045, afX = W/2, afY = sy + sheetH*0.5;
+  ctx.strokeStyle = 'rgba(244,166,56,0.55)'; ctx.lineWidth = Math.max(1.6, U*0.0026);
+  const al = U*0.018;
+  const afc = [[afX-afW, afY-afH, 1, 1], [afX+afW, afY-afH, -1, 1], [afX-afW, afY+afH, 1, -1], [afX+afW, afY+afH, -1, -1]];
+  for (let i = 0; i < afc.length; i++){
+    const q = afc[i];
+    ctx.beginPath(); ctx.moveTo(q[0] + q[2]*al, q[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(q[0], q[1] + q[3]*al); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.restore(); /* end shake/zoom */
+
+  /* 상단 HUD */
+  ctx.save();
+  const hy = Math.max(U*0.045, H*0.042);
+  const blink = 0.55 + 0.45 * Math.sin(lt * 9);
+  ctx.fillStyle = 'rgba(255,84,64,' + (0.50 + 0.45*blink).toFixed(3) + ')';
+  ctx.beginPath(); ctx.arc(W*0.055, hy, U*0.0085, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(251,242,228,0.92)'; ctx.font = '600 ' + Math.round(U*0.023) + 'px ' + FONT_ENG;
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  spaced(ctx, 'BURST · 6 FRAMES', W*0.055 + U*0.022, hy, U*0.005);
+  ctx.fillStyle = 'rgba(244,166,56,0.95)';
+  ctx.textAlign = 'right'; spaced(ctx, dateStamp(), W - W*0.055, hy, U*0.006, 'right');
+  ctx.restore();
+
+  /* 하단 프레임 카운터 */
+  ctx.save();
+  const cyf = Math.min(H - U*0.040, by1 + U*0.078);
+  const cTxt = String(cur).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+  ctx.font = '700 ' + Math.round(U*0.040) + 'px ' + FONT_ENG;
+  const tw2 = ctx.measureText(cTxt).width;
+  const pw2 = tw2 + U*0.085, ph2 = U*0.068;
+  rr(ctx, W/2 - pw2/2, cyf - ph2/2, pw2, ph2, ph2/2);
+  ctx.fillStyle = 'rgba(12,8,5,0.66)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(244,166,56,0.72)'; ctx.lineWidth = Math.max(1.4, U*0.0024); ctx.stroke();
+  ctx.fillStyle = '#f4a638'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(cTxt, W/2, cyf + U*0.002);
+  ctx.fillStyle = 'rgba(251,242,228,0.55)'; ctx.font = '600 ' + Math.round(U*0.018) + 'px ' + FONT_ENG;
+  spaced(ctx, 'CONTACT SHEET · HONG 400', W/2, cyf + ph2*0.5 + U*0.034, U*0.005, 'center');
+  ctx.restore();
+
+  /* 셔터 순간 전체 플래시 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < N; k++){
+    const dt = lt - snapT(k);
+    if (dt >= 0 && dt < 0.20){
+      const f = 1 - dt/0.20;
+      ctx.fillStyle = 'rgba(255,238,214,' + (0.20 * f * f).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+  ctx.restore();
 }
 
 function gCollage(ctx, W, H, lt, dur, isPort, U){
@@ -1368,7 +1786,9 @@ function drawClothespin(ctx, cx, cy, U){
 }
 
 function gClothesline(ctx, W, H, lt, dur, isPort, U){
-  paintBlurBg(ctx, W, H, 2, lt, 0.42, 24);
+  /* 빨랫줄 폴라로이드 순서: grad-8(불꽃) → grad-4 → grad-7 → grad-1 → grad-3 (예시 사진일 때만) */
+  const seq = sampleIndexSeq(['assets/grad-8.jpg','assets/grad-4.jpg','assets/grad-7.jpg','assets/grad-1.jpg','assets/grad-3.jpg']);
+  paintBlurBg(ctx, W, H, photoIdxFor('assets/grad-3.jpg', 2), lt, 0.42, 24);
   ctx.fillStyle = 'rgba(12,8,5,0.55)'; ctx.fillRect(0, 0, W, H);
   let g = ctx.createRadialGradient(W*0.5, H*0.12, 0, W*0.5, H*0.12, Math.max(W,H)*0.85);
   g.addColorStop(0, 'rgba(255,170,80,0.24)'); g.addColorStop(0.5, 'rgba(180,100,40,0.08)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1406,6 +1826,7 @@ function gClothesline(ctx, W, H, lt, dur, isPort, U){
   }
 
   function hangPolaroid(k, x, wy, pw, phaseBase){
+    const pIdx = seq ? seq[((k % seq.length) + seq.length) % seq.length] : k;
     const pad = pw * 0.075, ph = pw - pad*2, capH = pw * 0.24, totalH = pad + ph + capH;
     const phase = k*1.37 + phaseBase;
     const amp = (2.2 + 1.4*hash(k*7.1 + 3)) * Math.PI/180;
@@ -1421,10 +1842,10 @@ function gClothesline(ctx, W, H, lt, dur, isPort, U){
     pg.addColorStop(0, '#fdf5e6'); pg.addColorStop(1, '#eedec6');
     ctx.fillStyle = pg; ctx.fill();
     ctx.restore();
-    drawPhotoAt(ctx, k, -pw/2 + pad, top + pad, ph, ph, 1.05, 0.5, 0.48, pw*0.008);
+    drawPhotoAt(ctx, pIdx, -pw/2 + pad, top + pad, ph, ph, 1.05, 0.5, 0.48, pw*0.008);
     ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    fitShrink(ctx, captionAt(k), 500, FONT_SERIF, Math.max(10, Math.round(pw*0.068)), pw - pad*2.6, Math.max(9, Math.round(pw*0.048)));
-    ctx.fillText(fitTextLine(ctx, captionAt(k), pw - pad*2.6), 0, top + pad + ph + capH*0.5);
+    fitShrink(ctx, captionAt(pIdx), 500, FONT_SERIF, Math.max(10, Math.round(pw*0.068)), pw - pad*2.6, Math.max(9, Math.round(pw*0.048)));
+    ctx.fillText(fitTextLine(ctx, captionAt(pIdx), pw - pad*2.6), 0, top + pad + ph + capH*0.5);
     drawClothespin(ctx, 0, -U*0.020, U);
     ctx.restore();
   }
@@ -2341,13 +2762,15 @@ function sceneDefs(mode){
     ];
   }
   return [
-    { id:'camera', name:'카메라', dur:5.0, render: gCamera, edit:[EDIT_TITLE, EDIT_SUB, EDIT_LABEL, EDIT_PLACE], hint:'흐릿한 표지 사진 위로 따뜻한 보케가 떠다니는 오프닝이에요.' },
-    { id:'title', name:'타이틀', dur:6.0, render: gTitle, edit:[EDIT_TITLE, EDIT_SUB, EDIT_LABEL, EDIT_DATE], hint:'다크룸 카드와 프레임 사진이 나뉜 타이틀 화면이에요.' },
-    { id:'filmstrip', name:'필름', dur:10.0, render: gFilmstrip, edit:[{ t:'caps', idx:'all' }], hint:'사진이 35mm 필름 스프로켓 구멍을 따라 흐르며 지나가요.' },
-    { id:'collage', name:'인화지', dur:8.0, render: gCollage, edit:[{ t:'caps', idx:[0,1,2,3,4] }], hint:'인화지 위에 흩어 놓은 다섯 장의 순간이에요.' },
-    { id:'clothesline', name:'빨랫줄', dur:8.0, render: gClothesline, edit:[{ t:'caps', idx:[0,1,2,3,4] }], hint:'전구가 달린 빨랫줄에 폴라로이드가 바람에 살랑 흔들려요.' },
-    { id:'letter', name:'편지', dur:8.0, render: gLetter, edit:[{ t:'letter', k:'letter', l:'편지 내용', rows:6, max:220 }], hint:'따뜻한 편지지 위로 한 줄씩 마음이 번져요.' },
-    { id:'outro', name:'엔딩', dur:6.0, render: gOutro, edit:[EDIT_CLOSE, EDIT_SUB, EDIT_DATE], hint:'골든 보케와 마지막 인사, 그리고 크레딧이에요.' }
+    { id:'camera', name:'카메라', dur:5.0, render: gCamera, edit:[EDIT_TITLE, EDIT_SUB, EDIT_LABEL, EDIT_PLACE], hint:'흐릿한 표지 사진(grad-5) 위로 따뜻한 보케가 떠다니는 오프닝이에요.' },
+    { id:'title', name:'타이틀', dur:6.0, render: gTitle, edit:[EDIT_TITLE, EDIT_SUB, EDIT_LABEL, EDIT_DATE], hint:'다크룸 카드와 금빛 실루엣 사진(grad-1)이 나뉜 타이틀 화면이에요.' },
+    { id:'filmstrip', name:'필름', dur:8.5, render: gFilmstrip, edit:[{ t:'caps', idx:'all' }], hint:'사진이 35mm 필름 스프로켓 구멍을 따라 흐르며 지나가요.' },
+    { id:'darkroom', name:'암실', dur:7.0, render: gDarkroom, edit:[{ t:'caps', idx:[6,3] }], hint:'붉은 세이프라이트 아래, 인화지 두 장(grad-7·grad-2) 위로 사진이 서서히 현상돼요. 물결이 잔잔히 흔들려요.' },
+    { id:'burst', name:'연속 촬영', dur:6.5, render: gBurst, edit:[{ t:'caps', idx:[1,6,7,3,2,0] }], hint:'뷰파인더 브래킷 너머 컨택트 시트에 여섯 순간이 연달아 찰칵! 프레임 카운터와 날짜 스탬프가 함께 찍혀요.' },
+    { id:'collage', name:'인화지', dur:7.5, render: gCollage, edit:[{ t:'caps', idx:[0,1,2,3,4] }], hint:'나무 테이블 위에 흩어 놓은 다섯 장의 순간이에요.' },
+    { id:'clothesline', name:'빨랫줄', dur:7.5, render: gClothesline, edit:[{ t:'caps', idx:[0,1,2,3,4] }], hint:'전구가 달린 빨랫줄에 폴라로이드가 바람에 살랑 흔들려요.' },
+    { id:'letter', name:'편지', dur:7.5, render: gLetter, edit:[{ t:'letter', k:'letter', l:'편지 내용', rows:6, max:220 }], hint:'따뜻한 편지지 위로 한 줄씩 마음이 번지고, 모서리에 사진이 끼여 있어요.' },
+    { id:'outro', name:'엔딩', dur:5.5, render: gOutro, edit:[EDIT_CLOSE, EDIT_SUB, EDIT_DATE], hint:'골든 보케와 마지막 인사, 그리고 크레딧이에요.' }
   ];
 }
 
@@ -2567,13 +2990,99 @@ async function loadSamples(mode){
 }
 
 /* ============================================================
-   오디오 — 내장 신디사이저 (자체 작곡 3곡 · 저작권 걱정 없음) + 내 음악
-   아래 3곡은 모두 이 앱을 위해 새로 작곡한 오리지널 멜로디·화성이다.
-   외부 음원이나 다른 서비스의 곡을 복사·샘플링하지 않았다.
-   1) piano   따뜻한 햇살 피아노   · F major(D minor) · 72 BPM 4/4 · Fmaj7–Dm7–Bbmaj7–Cadd9
-   2) chime   맑은 종소리 오르골   · G major · 92 BPM 3/4 왈츠 · G–Em–C–D–G–Em–Am7–D7
-   3) strings 노을빛 앰비언트 패드 · Eb major · 66 BPM 4/4 · Ebmaj9–Cm7–Abmaj7–Bbadd9
+   오디오 — 기본은 진짜 MP3 원곡 2곡(새로 만든 오리지널 · 저작권 걱정 없음) + 내 음악
+   1) bgm-grad-piano.mp3    따뜻한 피아노·첼로 (원곡)      · 70초 · 따뜻한 한국 인디 피아노 + 첼로 발라드
+   2) bgm-youth-acoustic.mp3 청춘 어쿠스틱·오르골 (원곡)  · 80초 · 밝은 어쿠스틱 기타 + 글로켄슈필
+   아래 Web Audio 신스(piano/chime/strings)는 MP3를 불러오지 못했을 때만 울리는 안전망이다.
+   세 신스 곡 모두 이 앱을 위해 새로 작곡한 오리지널 멜로디·화성이다.
+   piano   F major(D minor) · 72 BPM 4/4 · Fmaj7–Dm7–Bbmaj7–Cadd9
+   chime   G major · 92 BPM 3/4 왈츠 · G–Em–C–D–G–Em–Am7–D7
+   strings Eb major · 66 BPM 4/4 · Ebmaj9–Cm7–Abmaj7–Bbadd9
    ============================================================ */
+function bgmUrlCandidates(style){
+  const lib = BGM_LIB[style]; const list = [];
+  if (!lib) return list;
+  if (bgmRemoteUrl[style]) list.push(bgmRemoteUrl[style]);
+  list.push(lib.file);
+  list.push(BGM_LIVE_BASE + lib.file);
+  return list;
+}
+async function fetchBgmArray(style){
+  if (bgmArray[style]) return bgmArray[style];
+  const urls = bgmUrlCandidates(style);
+  let lastErr = null;
+  for (let i = 0; i < urls.length; i++){
+    try {
+      const res = await fetch(urls[i], { cache: 'force-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const ab = await res.arrayBuffer();
+      if (!ab || ab.byteLength < 2000) throw new Error('empty audio');
+      bgmArray[style] = ab; bgmBlobs[style] = new Blob([ab], { type: 'audio/mpeg' });
+      return ab;
+    } catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error('bgm fetch failed');
+}
+async function loadBgmBuffer(style){
+  if (bgmBufs[style]) return bgmBufs[style];
+  if (bgmPromises[style]) return bgmPromises[style];
+  const job = (async function(){
+    const ab = await fetchBgmArray(style);
+    const OACtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const dec = OACtx ? new OACtx(2, 1, SR) : (ac = ac || new AC());
+    if (!dec) throw new Error('no audio decoder');
+    const buf = await new Promise(function(res, rej){
+      try { dec.decodeAudioData(ab.slice(0), res, rej); } catch(e){ rej(e); }
+    });
+    if (!buf || !buf.duration) throw new Error('bad audio');
+    bgmBufs[style] = buf;
+    bgmFail[style] = false;
+    try { updateBgmCard(); } catch(_e){}
+    return buf;
+  })();
+  bgmPromises[style] = job;
+  try { return await job; }
+  catch(e){
+    delete bgmPromises[style];
+    bgmFail[style] = true;
+    try { updateBgmCard(); } catch(_e){}
+    throw e;
+  }
+}
+function preloadBgm(){
+  const st = S.music;
+  if (BGM_LIB[st]) loadBgmBuffer(st).catch(function(){});
+}
+function updateBgmCard(){
+  const card = $('bgmCard'); if (!card) return;
+  const name = $('bgmName'), sub = $('bgmSub'), st = $('bgmState');
+  const lib = BGM_LIB[S.music];
+  if (lib){
+    if (name) name.textContent = lib.label;
+    if (sub) sub.textContent = lib.desc;
+    if (st){
+      const buf = bgmBufs[S.music];
+      if (buf){
+        st.textContent = '';
+        const b = document.createElement('b'); b.textContent = 'MP3 준비 완료';
+        st.appendChild(b);
+        st.appendChild(document.createTextNode(' · ' + Math.max(1, Math.round(buf.duration)) + '초 · 새 오리지널 MP3가 배경음악으로 재생돼요'));
+      } else if (bgmFail[S.music]){
+        st.textContent = 'MP3를 불러오지 못해 안전한 대체 연주로 재생돼요.';
+      } else {
+        st.textContent = 'MP3 원곡을 불러오는 중…';
+      }
+    }
+  } else if (S.music === 'custom'){
+    if (name) name.textContent = '내 음악' + (S.audioName ? ' · ' + S.audioName : '');
+    if (sub) sub.textContent = '직접 넣은 음악 파일을 배경음악으로 재생해요.';
+    if (st) st.textContent = S.audioKey ? '내 음악 파일이 준비돼 있어요.' : '음악 파일을 넣어 주세요.';
+  } else {
+    if (name) name.textContent = '음악 없음';
+    if (sub) sub.textContent = '배경 음악 없이 조용히 재생돼요.';
+    if (st) st.textContent = '무음';
+  }
+}
 function _mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
 function synthMusic(ctx, dest, style, totalDur, gainVal){
   if (style === 'none' || gainVal <= 0) return;
@@ -2831,6 +3340,27 @@ async function renderAudioTrack(total){
     synthMusic(o, o.destination, 'piano', total, gv);
     return o.startRendering();
   }
+  if (BGM_LIB[S.music]){
+    /* 기본 엔진: 새로 만든 진짜 MP3 원곡을 디코딩해 그대로 담는다 (MP4 믹스·재생 공용) */
+    let buf = null;
+    try { buf = await loadBgmBuffer(S.music); bgmFail[S.music] = false; }
+    catch(e){ buf = null; bgmFail[S.music] = true; }
+    try { updateBgmCard(); } catch(_e){}
+    if (buf){
+      const src = o.createBufferSource(); src.buffer = buf; src.loop = true;
+      const g = o.createGain();
+      g.gain.setValueAtTime(0.0001, 0);
+      g.gain.linearRampToValueAtTime(gv, Math.min(1.2, total*0.08));
+      g.gain.setValueAtTime(gv, Math.max(0, total - 1.9));
+      g.gain.linearRampToValueAtTime(0.0001, total);
+      src.connect(g); g.connect(o.destination);
+      src.start(0); src.stop(total);
+      return o.startRendering();
+    }
+    /* MP3를 불러오지 못했을 때만: Web Audio 신스 안전망 */
+    synthMusic(o, o.destination, BGM_LIB[S.music].synth || 'piano', total, gv);
+    return o.startRendering();
+  }
   synthMusic(o, o.destination, S.music, total, gv);
   return o.startRendering();
 }
@@ -2924,6 +3454,7 @@ function syncPlayUI(){
       b.setAttribute('aria-label', playing ? '일시정지' : '재생');
     }
   }
+  const bc = $('bgmCard'); if (bc) bc.classList.toggle('playing', !!playing);
 }
 
 function play(){
@@ -3004,9 +3535,7 @@ function applyRatioClasses(){
 }
 
 function musicLabel(){
-  if (S.music === 'piano') return '따뜻한 햇살 피아노';
-  if (S.music === 'chime') return '맑은 종소리 오르골';
-  if (S.music === 'strings') return '노을빛 앰비언트 패드';
+  if (BGM_LIB[S.music]) return BGM_LIB[S.music].label;
   if (S.music === 'custom') return '내 음악' + (S.audioName ? ' · ' + S.audioName : '');
   return '음악 없음';
 }
@@ -3037,6 +3566,7 @@ function renderChips(){
   const vr = $('volRange'); if (vr) vr.value = S.vol;
   const vv = $('volVal'); if (vv) vv.textContent = S.vol + '%';
   const sq = $('selQuality'); if (sq) sq.value = S.quality;
+  updateBgmCard();
   updateAutosaveUI();
 }
 
@@ -3292,6 +3822,7 @@ async function setMode(mode){
   TL = buildTimeline(mode);
   selectedScene = 0; activeSceneIdx = -1;
   liveBufCache = { key: '', buf: null };
+  preloadBgm();
   applyTheme();
   persist();
   refreshAll(true);
@@ -3350,6 +3881,7 @@ async function resetAll(){
   TL = buildTimeline('grad');
   selectedScene = 0; activeSceneIdx = -1;
   liveBufCache = { key: '', buf: null };
+  preloadBgm();
   applyTheme();
   refreshAll(true);
   toast('처음 상태로 되돌렸어요.');
@@ -3623,6 +4155,11 @@ function dataUrlToBlob(dataUrl){
   for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
   return new Blob([arr], { type: mime });
 }
+async function dataUrlToArrayBuffer(dataUrl){
+  const blob = dataUrlToBlob(dataUrl);
+  if (blob && blob.arrayBuffer) return await blob.arrayBuffer();
+  return await new Response(blob).arrayBuffer();
+}
 
 async function photoDataUrl(p){
   if (dataUrlCache.has(p.id)) return dataUrlCache.get(p.id);
@@ -3643,12 +4180,23 @@ async function collectExportData(){
     try { src = await photoDataUrl(p); } catch(e){}
     if (src) photos.push({ src: src, caption: p.caption || '' });
   }
-  const data = { v: 1, savedAt: new Date().toISOString(), state: serializeState(), photos: photos, audio: null };
+  const data = { v: 2, savedAt: new Date().toISOString(), state: serializeState(), photos: photos, audio: null };
   if (S.music === 'custom' && S.audioKey && audioBlobMap.has(S.audioKey)){
     const blob = audioBlobMap.get(S.audioKey);
     if (blob.size <= 8 * 1024 * 1024){
-      try { data.audio = { name: S.audioName || 'my-music', dataUrl: await blobToDataUrl(blob) }; } catch(e){}
+      try { data.audio = { kind: 'custom', name: S.audioName || 'my-music', dataUrl: await blobToDataUrl(blob) }; } catch(e){}
     }
+  } else if (BGM_LIB[S.music]){
+    /* 기본 오리지널 MP3도 저장한 HTML 안에 그대로 담아 오프라인에서도 같은 음악이 흐르게 한다.
+       담지 못하면 라이브 GitHub Pages 주소를 링크해 두고, 그마저 안 되면 신스 안전망이 울린다. */
+    const lib = BGM_LIB[S.music];
+    const info = { kind: 'bgm', style: S.music, name: lib.file.split('/').pop(), label: lib.label, url: BGM_LIVE_BASE + lib.file };
+    try {
+      await fetchBgmArray(S.music);
+      const blob = bgmBlobs[S.music];
+      if (blob && blob.size <= 3 * 1024 * 1024) info.dataUrl = await blobToDataUrl(blob);
+    } catch(e){}
+    data.audio = info;
   }
   return data;
 }
@@ -3865,6 +4413,8 @@ async function bootStandalone(d){
   S = Object.assign(defaultState((d.state && d.state.mode) || 'grad'), d.state || {});
   if (!MODES[S.mode]) S.mode = 'grad';
   if (!RATIOS[S.ratio]) S.ratio = '16:9';
+  if (S.music === 'chime' || S.music === 'strings') S.music = 'youth';
+  if (S.music !== 'custom' && S.music !== 'none' && !BGM_LIB[S.music]) S.music = (MODES[S.mode] || MODES.grad).music;
   // 예전 저장본·변조된 state JSON이 두 줄 크레딧을 담고 있어도 첫 줄(made by ...)만 취한다.
   const legacyCredit = (d.state && typeof d.state.credit === 'string' && d.state.credit) ? d.state.credit : ((d.state && typeof d.state.madeBy === 'string') ? d.state.madeBy : '');
   S.madeBy = sanitizeMadeBy(legacyCredit);
@@ -3890,12 +4440,28 @@ async function bootStandalone(d){
       setTimeout(res, 4000);
     });
   }));
-  if (d.audio && d.audio.dataUrl){
+  /* 음악: 예전 저장본({name,dataUrl})과 새 형식({kind:'bgm'|'custom'}) 모두 받는다.
+     기본 MP3는 저장한 HTML 안에 통째로 들어 있고, 빠졌으면 라이브 주소를 폴백으로 쓴다. */
+  if (d.audio){
     try {
-      const blob = dataUrlToBlob(d.audio.dataUrl);
-      const key = S.audioKey || 'exp';
-      audioBlobMap.set(key, blob); audioBlobMap.set('exp', blob);
-      S.audioKey = key; S.music = 'custom';
+      const a = d.audio;
+      if (a.kind === 'bgm' || (a.style && BGM_LIB[a.style])){
+        const st = (a.style && BGM_LIB[a.style]) ? a.style : (BGM_LIB[S.music] ? S.music : 'piano');
+        if (a.dataUrl){
+          const ab = await dataUrlToArrayBuffer(a.dataUrl);
+          if (ab && ab.byteLength > 2000){
+            bgmArray[st] = ab;
+            bgmBlobs[st] = new Blob([ab], { type: 'audio/mpeg' });
+          }
+        }
+        if (!bgmArray[st] && a.url) bgmRemoteUrl[st] = a.url;
+        if (S.music !== 'custom') S.music = st;
+      } else if (a.dataUrl){
+        const blob = dataUrlToBlob(a.dataUrl);
+        const key = S.audioKey || 'exp';
+        audioBlobMap.set(key, blob); audioBlobMap.set('exp', blob);
+        S.audioKey = key; S.music = 'custom';
+      }
     } catch(e){}
   }
   TL = buildTimeline(S.mode);
@@ -4035,6 +4601,7 @@ function wireApp(){
       pause();
       S.music = m;
       liveBufCache = { key: '', buf: null };
+      preloadBgm();
       persist();
       renderChips();
       toast('배경 음악: ' + musicLabel());
@@ -4129,7 +4696,9 @@ async function loadSaved(){
   const prevPlace = S.place;
   S.place = migrateLegacyPlace(S.place);
   const placeMigrated = (S.place !== prevPlace);
-  if (S.music !== 'custom' && ['piano', 'chime', 'strings', 'none'].indexOf(S.music) < 0) S.music = MODES[S.mode].music;
+  /* 음악 마이그레이션: 예전 신스 곡(chime/strings)은 새 오리지널 MP3(youth)로 잇는다. */
+  if (S.music === 'chime' || S.music === 'strings') S.music = 'youth';
+  if (S.music !== 'custom' && !BGM_LIB[S.music] && S.music !== 'none') S.music = MODES[S.mode].music;
   if (S.music === 'custom' && !S.audioKey) S.music = MODES[S.mode].music;
   S.autosave = parsed.autosave !== false;
   const kept = [];
@@ -4148,12 +4717,22 @@ async function loadSaved(){
     }
   }
   S.photos = kept;
+  /* 예시 사진 구성이 5장 → 8장으로 늘어나서, 예전 저장본이 예시 사진만 담고 있으면
+     새 예시 구성으로 다시 깔고 사용자가 고친 캡션은 그대로 살린다. */
+  let sampleRebuilt = false;
+  if (S.sample && S.photos.length && S.photos.every(function(p){ return !!p.sample; })){
+    const prevCaps = {};
+    S.photos.forEach(function(p){ if (p.src) prevCaps[p.src] = p.caption; });
+    applySamplePhotos(S.mode);
+    S.photos.forEach(function(p){ if (prevCaps[p.src] != null) p.caption = prevCaps[p.src]; });
+    sampleRebuilt = true;
+  }
   if (S.audioKey){
     const ab = await kvGet('aud:' + S.audioKey);
     if (ab){ audioBlobMap.set(S.audioKey, ab); savedImg[S.audioKey] = true; }
   }
-  // 이전된 기본 학교명을 저장본에도 반영(다음 로드부터는 바로 새 기본값)
-  if (placeMigrated){ try { await kvPut('state', JSON.stringify(serializeState())); } catch(e){} }
+  // 이전된 기본 학교명·음악·예시 구성을 저장본에도 반영(다음 로드부터는 바로 새 기본값)
+  if (placeMigrated || sampleRebuilt){ try { await kvPut('state', JSON.stringify(serializeState())); } catch(e){} }
   return true;
 }
 
@@ -4180,6 +4759,7 @@ async function bootApp(){
   paint();
   renderThumbs();
   syncPlayUI();
+  preloadBgm();
   window.__filmBooted = true;
 }
 
@@ -4201,7 +4781,15 @@ window.__filmDebug = {
   ppt: startPptExport,
   exportDims: exportDims,
   pptSlideCfg: function(){ return PPT_SLIDES[S.ratio] || PPT_SLIDES['16:9']; },
-  musicStyles: ['piano', 'chime', 'strings'],
+  musicStyles: ['piano', 'youth'],
+  bgmInfo: function(){
+    const res = {};
+    Object.keys(BGM_LIB).forEach(function(k){
+      res[k] = { loaded: !!bgmBufs[k], failed: !!bgmFail[k], decoding: !!bgmPromises[k], duration: bgmBufs[k] ? bgmBufs[k].duration : 0, bytes: bgmArray[k] ? bgmArray[k].byteLength : 0, file: BGM_LIB[k].file };
+    });
+    return res;
+  },
+  loadBgm: function(style){ return loadBgmBuffer(style || S.music); },
   renderAudio: async function(style){
     const prev = S.music;
     if (style) S.music = style;
