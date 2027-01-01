@@ -113,8 +113,8 @@ canvas{max-width:100%}
 .canvas-frame{border-radius:18px;overflow:hidden;background:#0a0605;border:1px solid var(--line);box-shadow:0 26px 64px var(--shadow),inset 0 0 0 1px rgba(255,220,165,.04);display:flex;justify-content:center;position:relative}
 .canvas-frame::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.38);}
 #stage{display:block;width:100%;height:auto;cursor:pointer;background:#0b0705}
-.canvas-frame.port #stage{width:auto;height:min(60vh,560px);max-width:100%}
-.canvas-frame.r45 #stage{height:min(65vh,610px)}
+.canvas-frame.port #stage{width:auto;height:min(56vh,560px);max-width:100%}
+.canvas-frame.r45 #stage{height:min(56vh,560px)}
 .transport{display:flex;align-items:center;gap:11px;margin-top:12px;padding:0 3px}
 .btn-play{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,220,165,.7);background:linear-gradient(180deg,#f7c979,var(--gold) 50%,var(--gold-deep));color:var(--gold-ink);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(230,169,78,.22)}
 .btn-play svg{width:20px;height:20px;fill:currentColor}
@@ -1462,8 +1462,8 @@ function sCamera(ctx, W, H, lt, dur, isPort, U){
 
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const titlePx = fitFontSize(ctx, S.title || DEFAULT_TITLE, 700, U*(r45 ? 0.235 : 0.245), W - padX*2, FONT_DISPLAY);
-  const titleY = photoBot + H*(r45 ? 0.024 : 0.060) + titlePx - drift;
+  const titlePx = fitFontSize(ctx, S.title || DEFAULT_TITLE, 700, U*(r45 ? 0.215 : 0.245), W - padX*2, FONT_DISPLAY);
+  const titleY = photoBot + H*(r45 ? 0.030 : 0.060) + titlePx - drift;
   ctx.fillStyle = PAL.cream;
   ctx.shadowColor = 'rgba(230,169,78,0.44)'; ctx.shadowBlur = U*0.06; ctx.shadowOffsetY = U*0.006;
   ctx.font = '700 ' + titlePx + 'px ' + FONT_DISPLAY;
@@ -2320,7 +2320,7 @@ function drawLetterPhase(ctx, W, H, lt, dur, isPort, U, P){
   ctx.save();
   ctx.globalAlpha = sa;
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = 'rgba(126,82,42,0.92)';
+  ctx.fillStyle = 'rgba(116,74,38,0.95)';
   ctx.font = '400 ' + L.schoolPx + 'px ' + FONT_SERIF;
   spaced(ctx, gradSchoolName(), px + pw/2, py + ph*0.092, L.schoolPx*0.20, 'center');
   ctx.fillStyle = 'rgba(170,118,62,0.55)';
@@ -2411,11 +2411,11 @@ function drawLetterPhase(ctx, W, H, lt, dur, isPort, U, P){
 
   /* 편지지 위에 끼워 둔 히어로 폴라로이드 */
   (function(){
-    const polW = pw*(isPort ? 0.54 : 0.40);
+    const polW = pw*(isPort ? 0.50 : 0.40);
     const polPad = polW*0.062, polPhoto = polW - polPad*2, polCap = polW*0.185;
     const polH = polPad*2 + polPhoto + polCap;
     const polCx = px + pw*0.50 - polW*0.015;
-    const polCy = py - polH*0.40;
+    const polCy = py - polH*0.46;
     const bobY = Math.sin(lt*0.9) * U*0.004;
     const rot = (-3.0 + Math.sin(lt*0.5)*0.6) * Math.PI/180;
     ctx.save();
