@@ -166,6 +166,26 @@ textarea.inp{resize:vertical;min-height:92px;font-family:var(--serif)}
 .chips button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .note{margin:0;font-size:12.5px;color:var(--dim)}
 .val{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* 3분할 벤토 배치 · 분할 비율 · 사진 세로 위치 */
+.trip-layouts{display:flex;flex-wrap:wrap;gap:7px}
+.trip-layouts button{min-height:38px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.trip-layouts button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.trip-layouts button:active{transform:scale(.98)}
+.trip-layouts button svg{width:16px;height:16px;display:block;flex:0 0 auto}
+.trip-layouts button svg rect{fill:currentColor;opacity:.36}
+.trip-layouts button[aria-pressed="true"] svg rect{opacity:.88}
+.trip-split-row{display:flex;flex-direction:column;gap:4px}
+.trip-split-row[hidden]{display:none}
+.trip-range-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.trip-focus-list{display:flex;flex-direction:column;gap:8px}
+.trip-focus-item{border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:9px 11px 6px;display:flex;flex-direction:column;gap:3px}
+.trip-focus-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trip-focus-head .lab{flex:1 1 96px;min-width:0}
+.trip-mini-chips{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--input);flex:0 0 auto}
+.trip-mini-chips button{min-height:28px;padding:3px 10px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+.trip-mini-chips button + button{border-left:1px solid var(--line)}
+.trip-mini-chips button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.trip-focus-item input[type=range]{height:22px}
 .photo-mgr{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;padding-right:2px}
 .pm-item{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid var(--line);border-radius:11px;background:var(--input)}
 .pm-item img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:var(--surface2)}
@@ -647,6 +667,7 @@ function defaultState(mode){
     h1v: mp.h1v, h1l: mp.h1l, h2v: mp.h2v, h2l: mp.h2l, h3v: mp.h3v, h3l: mp.h3l,
     music: mp.music, vol: 65, audioKey: '', audioName: '',
     gradCast: 'class', person: '김하늘',
+    triptychLayout: 'top2', triptychSplit: 44, triptychFocus: [0.62, 0.82, 0.50],
     madeBy: DEFAULT_MADE_BY,
     sample: true, photos: []
   };
@@ -3005,165 +3026,280 @@ function dyLetterbox(ctx, W, H, lt, dur, isPort, U){
   ctx.restore();
 }
 
+/* 3분할 벤토 — 배치 4종 · 분할 비율 · 사진 세로 위치 */
+const TRIP_LAYOUTS = [
+  { id: 'top2', name: '위2 · 아래1', split: 44 },
+  { id: 'top1', name: '위1 · 아래2', split: 56 },
+  { id: 'horiz', name: '가로 3단' },
+  { id: 'vert', name: '세로 3단' }
+];
+const TRIP_FOCUS_DEFAULT = { 'assets/flowers.jpg': 0.82, 'assets/clouds.jpg': 0.62, 'assets/blossom.jpg': 0.50 };
+const TRIP_FOCUS_CHIPS = [{ v: 0.2, l: '위' }, { v: 0.5, l: '가운데' }, { v: 0.82, l: '아래' }];
+const TRIP_LAYOUT_ICONS = {
+  top2: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1.5" width="6.4" height="5.6" rx="1"/><rect x="8.6" y="1.5" width="6.4" height="5.6" rx="1"/><rect x="1" y="8.1" width="14" height="6.4" rx="1"/></svg>',
+  top1: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1.5" width="14" height="6.4" rx="1"/><rect x="1" y="8.9" width="6.4" height="5.6" rx="1"/><rect x="8.6" y="8.9" width="6.4" height="5.6" rx="1"/></svg>',
+  horiz: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1.5" width="14" height="3.6" rx="1"/><rect x="1" y="6.2" width="14" height="3.6" rx="1"/><rect x="1" y="10.9" width="14" height="3.6" rx="1"/></svg>',
+  vert: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1.5" width="3.9" height="13" rx="1"/><rect x="6.05" y="1.5" width="3.9" height="13" rx="1"/><rect x="11.1" y="1.5" width="3.9" height="13" rx="1"/></svg>'
+};
+function tripLayoutDef(id){
+  for (let i = 0; i < TRIP_LAYOUTS.length; i++){ if (TRIP_LAYOUTS[i].id === id) return TRIP_LAYOUTS[i]; }
+  return TRIP_LAYOUTS[0];
+}
+function tripLayoutId(){ return tripLayoutDef(S.triptychLayout).id; }
+function tripLayoutName(id){ return tripLayoutDef(id == null ? S.triptychLayout : id).name; }
+function tripHasSplit(id){
+  const l = tripLayoutDef(id == null ? S.triptychLayout : id).id;
+  return l === 'top2' || l === 'top1';
+}
+function tripDefaultSplit(id){
+  const d = tripLayoutDef(id == null ? S.triptychLayout : id);
+  return d.split || 44;
+}
+function tripSplit(){
+  const v = Number(S.triptychSplit);
+  if (!isFinite(v)) return tripDefaultSplit();
+  return Math.max(35, Math.min(65, Math.round(v)));
+}
+function tripSplitLabel(){
+  const l = tripSplit();
+  return '위 ' + l + '% · 아래 ' + (100 - l) + '%';
+}
+/* 사진 인덱스별 세로 초점(0=위, 1=아래). 저장된 triptychFocus → 사진별 기본값 → 0.5 */
+function tripFocusFor(i){
+  const n = S.photos.length;
+  if (!n) return 0.5;
+  const idx = ((i % n) + n) % n;
+  const arr = Array.isArray(S.triptychFocus) ? S.triptychFocus : null;
+  let v = arr ? arr[idx] : null;
+  if (typeof v !== 'number' || !isFinite(v)){
+    const p = S.photos[idx];
+    v = (p && typeof TRIP_FOCUS_DEFAULT[p.src] === 'number') ? TRIP_FOCUS_DEFAULT[p.src] : 0.5;
+  }
+  return Math.max(0, Math.min(1, v));
+}
+function tripFocusDefaultsForPhotos(){
+  const out = [];
+  const len = Math.max(3, S.photos.length);
+  for (let i = 0; i < len; i++){
+    const p = S.photos[i];
+    out.push((p && typeof TRIP_FOCUS_DEFAULT[p.src] === 'number') ? TRIP_FOCUS_DEFAULT[p.src] : 0.5);
+  }
+  return out;
+}
+function setTripFocus(idx, v){
+  if (!Array.isArray(S.triptychFocus)) S.triptychFocus = [];
+  const val = Math.max(0, Math.min(1, Math.round(v * 100) / 100));
+  S.triptychFocus[idx] = val;
+  const len = Math.max(3, S.photos.length);
+  for (let i = 0; i < len; i++){
+    if (typeof S.triptychFocus[i] !== 'number' || !isFinite(S.triptychFocus[i])) S.triptychFocus[i] = tripFocusFor(i);
+  }
+}
+function sanitizeTriptych(){
+  S.triptychLayout = tripLayoutDef(S.triptychLayout).id;
+  const v = Number(S.triptychSplit);
+  S.triptychSplit = (isFinite(v) && v > 0) ? Math.max(35, Math.min(65, Math.round(v))) : tripDefaultSplit(S.triptychLayout);
+  if (!Array.isArray(S.triptychFocus)) S.triptychFocus = [0.62, 0.82, 0.50];
+  else {
+    const cleaned = [];
+    for (let i = 0; i < S.triptychFocus.length; i++){
+      const n = Number(S.triptychFocus[i]);
+      cleaned.push(isFinite(n) ? Math.max(0, Math.min(1, n)) : null);
+    }
+    while (cleaned.length < 3) cleaned.push(null);
+    S.triptychFocus = cleaned;
+  }
+}
+
 function dyTriptych(ctx, W, H, lt, dur, isPort, U){
   const n = Math.max(1, S.photos.length);
   const half = dur * 0.5;
   const trans = 0.8;
   const cycle = Math.floor(lt / half);
-  const localHalf = lt - cycle*half;
+  const localHalf = lt - cycle * half;
   const tr = (localHalf > half - trans) ? (localHalf - (half - trans)) / trans : 0;
+  const layout = tripLayoutId();
+  const p = CL(lt / dur);
 
-  /* 4:5 · 9:16 — 가로 3분할: 가로로 긴 시네마 밴드 세 단을 위·중간·아래로 쌓는다 */
-  if (isPort && H > W){
-    ctx.fillStyle = DLY.alabaster; ctx.fillRect(0, 0, W, H);
-    if (noiseCanvas){
-      ctx.save(); ctx.globalAlpha = 0.035;
-      try { ctx.fillStyle = ctx.createPattern(noiseCanvas, 'repeat'); ctx.fillRect(0, 0, W, H); } catch(e){}
-      ctx.restore();
-    }
-    const outer = W * 0.046;
-    const gap = Math.max(2, U * 0.013);
-    const bx = outer, bw = W - outer*2;
-    const bh = (H - outer*2 - gap*2) / 3;
-    const rad = Math.max(2, U * 0.006);
-    const p = CL(lt / dur);
-    const kb = 1.045 + 0.085 * easeInOut(p);
-    const enter = [];
-    for (let k = 0; k < 3; k++){
-      const e = easeOut(CL((lt - k*0.16) / 0.72));
-      enter.push({ a: e, dy: (1 - e) * U * 0.045 });
-    }
-    // 밴드 사이 크림빛 헤어라인 갭
-    for (let k = 0; k < 2; k++){
-      const ga = Math.min(enter[k].a, enter[k+1].a);
-      if (ga > 0.001){
-        ctx.save(); ctx.globalAlpha = ga; ctx.fillStyle = DLY.white;
-        ctx.fillRect(bx, outer + k*(bh + gap) + bh, bw, gap);
-        ctx.restore();
-      }
-    }
-    for (let k = 0; k < 3; k++){
-      const x = bx, y = outer + k*(bh + gap);
-      const en = enter[k];
-      ctx.save();
-      ctx.globalAlpha = en.a;
-      ctx.translate(0, en.dy);
-      ctx.save();
-      rr(ctx, x, y, bw, bh, rad); ctx.clip();
-      ctx.fillStyle = '#111'; ctx.fillRect(x, y, bw, bh);
-      const cur = (k + cycle) % n;
-      const nxt = (k + cycle + 1) % n;
-      function bandPhoto(idx, dyFrac){
-        const m = imgAt(idx);
-        if (!m || !m.img) return;
-        ctx.save(); ctx.translate(0, dyFrac * bh);
-        drawCover(ctx, m.img, x, y, bw, bh, kb, 0.5, 0.5, 0);
-        ctx.restore();
-      }
-      if (tr > 0){
-        const te = easeInOut(tr);
-        bandPhoto(cur, -te);
-        bandPhoto(nxt, 1 - te);
-      } else {
-        bandPhoto(cur, Math.sin(lt*0.32 + k*1.4)*0.010);
-      }
-      const pg = ctx.createLinearGradient(0, y, 0, y + bh);
-      pg.addColorStop(0, 'rgba(10,12,14,0.14)'); pg.addColorStop(0.28, 'rgba(10,12,14,0)');
-      pg.addColorStop(0.72, 'rgba(10,12,14,0)'); pg.addColorStop(1, 'rgba(10,12,14,0.26)');
-      ctx.fillStyle = pg; ctx.fillRect(x, y, bw, bh);
-      if (k === 0){
-        // 첫 번째 밴드 위쪽 짙은 스크림 + DAY LOG · 01 / 날짜
-        const ts = ctx.createLinearGradient(0, y, 0, y + bh*0.45);
-        ts.addColorStop(0, 'rgba(10,12,14,0.48)'); ts.addColorStop(0.55, 'rgba(10,12,14,0.16)'); ts.addColorStop(1, 'rgba(10,12,14,0)');
-        ctx.fillStyle = ts; ctx.fillRect(x, y, bw, bh*0.45);
-        ctx.save();
-        ctx.fillStyle = 'rgba(255,253,249,0.95)'; ctx.font = '600 ' + Math.round(U*0.021) + 'px ' + FONT_SANS; ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = U*0.012;
-        spaced(ctx, 'DAY LOG · 01', x + U*0.038, y + U*0.052, U*0.005);
-        spaced(ctx, (S.date || '').toUpperCase(), x + bw - U*0.038, y + U*0.052, U*0.004, 'right');
-        ctx.restore();
-      }
-      if (k === 2){
-        // 세 번째 밴드 하단 중앙에 반투명 다크 필 캡션
-        const capTxt = captionAt(1 + cycle);
-        if (capTxt){
-          ctx.save();
-          const fs = Math.round(U*0.034);
-          const padX = U*0.045;
-          const ph = Math.min(Math.round(U*0.072), bh*0.4);
-          ctx.font = '500 ' + fs + 'px ' + FONT_SANS;
-          const txt = fitTextLine(ctx, capTxt, bw - padX*2 - U*0.05);
-          const tw = Math.min(bw - U*0.05, ctx.measureText(txt).width + padX*2);
-          const px = W/2 - tw/2, py = y + bh - U*0.042 - ph;
-          ctx.shadowColor = 'rgba(0,0,0,0.30)'; ctx.shadowBlur = U*0.022; ctx.shadowOffsetY = U*0.006;
-          rr(ctx, px, py, tw, ph, ph/2); ctx.fillStyle = 'rgba(15,16,18,0.62)'; ctx.fill();
-          ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-          ctx.fillStyle = '#fffdf9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(txt, W/2, py + ph/2 + fs*0.03);
-          ctx.restore();
-        }
-      }
-      ctx.restore();
-      ctx.restore();
-    }
-    return;
-  }
-
-  /* 16:9 — 세로 패널 세 장을 나란히 (기존 트립틱) */
-  ctx.fillStyle = DLY.white; ctx.fillRect(0, 0, W, H);
-  const gap = Math.max(3, U*0.007);
-  const mY = H*0.035;
-  const sideM = gap;
-  const panelW = (W - gap*4)/3;
-  const panelH = H - mY*2;
-
-  function panelPhoto(idx, x, y, dyFrac, z){
-    const m = imgAt(idx);
-    if (!m || !m.img) return;
-    ctx.save(); ctx.translate(0, dyFrac * panelH);
-    drawCover(ctx, m.img, x, y, panelW, panelH, z, 0.5, 0.5, 0);
+  /* 따뜻한 알라바스터 종이 배경 + 미세한 노이즈 */
+  ctx.fillStyle = DLY.alabaster; ctx.fillRect(0, 0, W, H);
+  if (noiseCanvas){
+    ctx.save(); ctx.globalAlpha = 0.035;
+    try { ctx.fillStyle = ctx.createPattern(noiseCanvas, 'repeat'); ctx.fillRect(0, 0, W, H); } catch(e){}
     ctx.restore();
   }
+
+  const outer = Math.round(U * (isPort ? 0.046 : 0.052));
+  const gap = Math.max(2, Math.round(U * 0.013));
+  const x0 = outer, y0 = outer;
+  const cw = W - outer * 2, ch = H - outer * 2;
+  const split = tripSplit() / 100;
+  const rw = (cw - gap) / 2;
+  const hTop = (ch - gap) * split;
+  const hBot = (ch - gap) - hTop;
+  const wCol = (cw - gap * 2) / 3;
+  const hBand = (ch - gap * 2) / 3;
+  let rects, leftCellW, rightCellW;
+  if (layout === 'top2'){
+    rects = [
+      { x: x0, y: y0, w: rw, h: hTop },
+      { x: x0 + rw + gap, y: y0, w: rw, h: hTop },
+      { x: x0, y: y0 + hTop + gap, w: cw, h: hBot }
+    ];
+    leftCellW = rw; rightCellW = rw;
+  } else if (layout === 'top1'){
+    rects = [
+      { x: x0, y: y0, w: cw, h: hTop },
+      { x: x0, y: y0 + hTop + gap, w: rw, h: hBot },
+      { x: x0 + rw + gap, y: y0 + hTop + gap, w: rw, h: hBot }
+    ];
+    leftCellW = cw; rightCellW = cw;
+  } else if (layout === 'horiz'){
+    rects = [0, 1, 2].map(function(k){ return { x: x0, y: y0 + k * (hBand + gap), w: cw, h: hBand }; });
+    leftCellW = cw; rightCellW = cw;
+  } else {
+    rects = [0, 1, 2].map(function(k){ return { x: x0 + k * (wCol + gap), y: y0, w: wCol, h: ch }; });
+    leftCellW = wCol; rightCellW = wCol;
+  }
+  const rad = Math.max(2, U * 0.005);
+  const kb = 1.02 + 0.06 * easeInOut(p);
+  const enter = [];
+  for (let k = 0; k < 3; k++){
+    const e = easeOut(CL((lt - k * 0.16) / 0.72));
+    enter.push({ a: e, dy: (1 - e) * U * 0.045 });
+  }
+
+  /* 사진 사이 흰 헤어라인 갭 */
+  ctx.save();
+  ctx.fillStyle = DLY.white;
+  if (layout === 'top2' || layout === 'top1'){
+    const gaTop = Math.min(enter[0].a, enter[2].a);
+    if (gaTop > 0.001){ ctx.globalAlpha = gaTop; ctx.fillRect(x0, y0 + hTop, cw, gap); }
+    const gaCol = Math.min(enter[0].a, enter[1].a);
+    if (gaCol > 0.001){
+      ctx.globalAlpha = gaCol;
+      if (layout === 'top2') ctx.fillRect(x0 + rw, y0, gap, hTop);
+      else ctx.fillRect(x0 + rw, y0 + hTop + gap, gap, hBot);
+    }
+  } else if (layout === 'horiz'){
+    for (let k = 0; k < 2; k++){
+      const ga = Math.min(enter[k].a, enter[k + 1].a);
+      if (ga > 0.001){ ctx.globalAlpha = ga; ctx.fillRect(x0, y0 + k * (hBand + gap) + hBand, cw, gap); }
+    }
+  } else {
+    for (let k = 0; k < 2; k++){
+      const ga = Math.min(enter[k].a, enter[k + 1].a);
+      if (ga > 0.001){ ctx.globalAlpha = ga; ctx.fillRect(x0 + k * (wCol + gap) + wCol, y0, gap, ch); }
+    }
+  }
+  ctx.restore();
 
   for (let k = 0; k < 3; k++){
-    const x = gap + k*(panelW + gap), y = mY;
-    ctx.save(); rr(ctx, x, y, panelW, panelH, Math.max(2, U*0.004)); ctx.clip();
-    ctx.fillStyle = '#111'; ctx.fillRect(x, y, panelW, panelH);
+    const r = rects[k];
+    const x = r.x, y = r.y, w = r.w, h = r.h;
+    const en = enter[k];
     const cur = (k + cycle) % n;
     const nxt = (k + cycle + 1) % n;
-    const z = 1.08 + 0.06 * (localHalf / half);
+    ctx.save();
+    ctx.globalAlpha = en.a;
+    ctx.translate(0, en.dy);
+    ctx.save();
+    rr(ctx, x, y, w, h, rad); ctx.clip();
+    ctx.fillStyle = '#111'; ctx.fillRect(x, y, w, h);
+    function slotPhoto(idx, dyFrac){
+      const m = imgAt(idx);
+      if (!m || !m.img) return;
+      const fy = tripFocusFor(idx);
+      ctx.save(); ctx.translate(0, dyFrac * h);
+      drawCover(ctx, m.img, x, y, w, h, kb, 0.5, fy, 0);
+      ctx.restore();
+    }
     if (tr > 0){
       const te = easeInOut(tr);
-      panelPhoto(cur, x, y, -te, z);
-      panelPhoto(nxt, x, y, 1 - te, z);
+      slotPhoto(cur, -te);
+      slotPhoto(nxt, 1 - te);
     } else {
-      panelPhoto(cur, x, y, Math.sin(lt*0.35 + k)*0.012, z);
+      const amp = (layout === 'horiz' || layout === 'vert') ? 0.011 : 0.006;
+      slotPhoto(cur, Math.sin(lt * 0.32 + k * 1.4) * amp);
     }
-    const pg = ctx.createLinearGradient(0, y, 0, y + panelH);
-    pg.addColorStop(0, 'rgba(10,12,14,0.16)'); pg.addColorStop(0.3, 'rgba(10,12,14,0)');
-    pg.addColorStop(0.75, 'rgba(10,12,14,0)'); pg.addColorStop(1, 'rgba(10,12,14,0.28)');
-    ctx.fillStyle = pg; ctx.fillRect(x, y, panelW, panelH);
+    const pg = ctx.createLinearGradient(0, y, 0, y + h);
+    pg.addColorStop(0, 'rgba(10,12,14,0.14)'); pg.addColorStop(0.28, 'rgba(10,12,14,0)');
+    pg.addColorStop(0.72, 'rgba(10,12,14,0)'); pg.addColorStop(1, 'rgba(10,12,14,0.26)');
+    ctx.fillStyle = pg; ctx.fillRect(x, y, w, h);
+    /* 맨 위 칸에는 DAY LOG · 01 / 날짜가 또렷하게 읽히도록 짙은 스크림 */
+    if (Math.abs(y - y0) < 1.5){
+      const sh = Math.min(h * 0.45, U * 0.20);
+      const ts = ctx.createLinearGradient(0, y, 0, y + sh);
+      ts.addColorStop(0, 'rgba(10,12,14,0.52)'); ts.addColorStop(0.55, 'rgba(10,12,14,0.18)'); ts.addColorStop(1, 'rgba(10,12,14,0)');
+      ctx.fillStyle = ts; ctx.fillRect(x, y, w, sh);
+    }
+    ctx.restore();
     ctx.restore();
   }
-  // top-left small tracked tag
+
+  /* 상단 태그: DAY LOG · 01 (왼쪽) / 날짜 (오른쪽) */
+  function headerFit(text, gapEm, maxW, baseFs){
+    const tgap = U * gapEm;
+    let hfs = Math.round(baseFs);
+    const minFs = Math.max(8, Math.round(U * 0.012));
+    for (; hfs > minFs; hfs--){
+      ctx.font = '600 ' + hfs + 'px ' + FONT_SANS;
+      if (spacedWidth(ctx, text, tgap) <= maxW) break;
+    }
+    return hfs;
+  }
+  const hdrY = y0 + U * 0.052;
+  const hdrIn = U * 0.038;
+  const tagTxt = 'DAY LOG · 01';
+  const dateTxt = (S.date || '').toUpperCase();
+  const tagMaxW = Math.max(40, leftCellW - hdrIn - U * 0.020);
+  const dateMaxW = Math.max(40, rightCellW - hdrIn - U * 0.020);
+  const tagFs = headerFit(tagTxt, 0.005, tagMaxW, U * 0.021);
+  const dateFs = headerFit(dateTxt, 0.004, dateMaxW, U * 0.021);
   ctx.save();
-  ctx.fillStyle = 'rgba(255,253,249,0.92)'; ctx.font = '600 ' + Math.round(U*0.020) + 'px ' + FONT_SANS; ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = U*0.012;
-  spaced(ctx, 'DAY LOG · 01', gap*2 + U*0.008, mY + U*0.042, U*0.005);
-  ctx.textAlign = 'right'; spaced(ctx, (S.date || '').toUpperCase(), W - gap*2 - U*0.008, mY + U*0.042, U*0.004, 'right');
+  ctx.fillStyle = 'rgba(255,253,249,0.95)'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = U * 0.012;
+  ctx.font = '600 ' + tagFs + 'px ' + FONT_SANS;
+  spaced(ctx, tagTxt, x0 + hdrIn, hdrY, U * 0.005);
+  ctx.font = '600 ' + dateFs + 'px ' + FONT_SANS;
+  spaced(ctx, dateTxt, x0 + cw - hdrIn, hdrY, U * 0.004, 'right');
   ctx.restore();
-  // bottom caption chip
-  const curCapIdx = 1 + cycle;
-  const capTxt = captionAt(curCapIdx);
-  ctx.save();
-  const fs = Math.round(U*(isPort ? 0.028 : 0.026));
-  ctx.font = '500 ' + fs + 'px ' + FONT_SANS;
-  const txt = fitTextLine(ctx, capTxt, W*0.72);
-  const tw = ctx.measureText(txt).width + U*0.055;
-  rr(ctx, W/2 - tw/2, H - mY - U*0.066, tw, U*0.052, U*0.012); ctx.fillStyle = 'rgba(15,16,18,0.62)'; ctx.fill();
-  ctx.fillStyle = '#fffdf9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(txt, W/2, H - mY - U*0.066 + U*0.027);
-  ctx.restore();
+
+  /* 하단 캡션 필: 배치마다 넓은 칸의 아래 중앙에 놓는다 */
+  const capTxt = captionAt(1 + cycle);
+  if (capTxt){
+    let capCx, capBottom, capMaxW, capMaxH;
+    if (layout === 'top2' || layout === 'horiz'){
+      const r2 = rects[2];
+      capCx = r2.x + r2.w / 2; capBottom = r2.y + r2.h; capMaxW = r2.w; capMaxH = r2.h;
+    } else if (layout === 'top1'){
+      capCx = x0 + cw / 2; capBottom = y0 + ch; capMaxW = cw; capMaxH = rects[1].h;
+    } else {
+      capCx = x0 + cw / 2; capBottom = y0 + ch; capMaxW = cw; capMaxH = ch;
+    }
+    const padX = U * 0.045;
+    const inset = U * 0.042;
+    const maxTextW = Math.max(40, capMaxW * 0.86 - padX * 2);
+    let fs = Math.round(U * (isPort ? 0.034 : 0.030));
+    const minFs = Math.max(10, Math.round(U * 0.020));
+    for (;;){
+      ctx.font = '500 ' + fs + 'px ' + FONT_SANS;
+      if (ctx.measureText(capTxt).width <= maxTextW || fs <= minFs) break;
+      fs -= 1;
+    }
+    const txt = fitTextLine(ctx, capTxt, maxTextW);
+    ctx.font = '500 ' + fs + 'px ' + FONT_SANS;
+    const tw = Math.min(capMaxW * 0.92, ctx.measureText(txt).width + padX * 2);
+    const ph = Math.min(Math.max(Math.round(U * 0.072), Math.round(fs * 1.9)), capMaxH * 0.34);
+    const px = capCx - tw / 2, py = capBottom - inset - ph;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.30)'; ctx.shadowBlur = U * 0.022; ctx.shadowOffsetY = U * 0.006;
+    rr(ctx, px, py, tw, ph, ph / 2); ctx.fillStyle = 'rgba(15,16,18,0.62)'; ctx.fill();
+    ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.fillStyle = '#fffdf9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, capCx, py + ph / 2 + fs * 0.03);
+    ctx.restore();
+  }
 }
 
 function dyEditorial(ctx, W, H, lt, dur, isPort, U){
@@ -3328,7 +3464,7 @@ function sceneDefs(mode){
   if (mode === 'daily'){
     return [
       { id:'letterbox', name:'레터박스', dur:6.5, render: dyLetterbox, edit:[EDIT_TITLE, EDIT_SUB, EDIT_LABEL, EDIT_PLACE, EDIT_DATE], hint:'시네마 레터박스와 트래킹 타이포의 브이로그 오프닝이에요.' },
-      { id:'triptych', name:'3분할', dur:9.5, render: dyTriptych, edit:[{ t:'caps', idx:'all' }], hint:'가로 16:9는 세로 패널 세 장, 세로 4:5·9:16은 가로로 긴 밴드 세 단을 위·아래로 쌓은 가로 3분할이에요.' },
+      { id:'triptych', name:'3분할', dur:9.5, render: dyTriptych, edit:[{ t:'tripLayout' }, { t:'tripSplit' }, { t:'tripFocus' }, { t:'caps', idx:'all' }], hint:'기본은 위2·아래1 벤토(사진 두 장 나란히 + 아래 큰 사진 한 장)! 위1·아래2, 가로 3단, 세로 3단으로 바꿀 수 있고 분할 비율과 사진 세로 위치도 조절할 수 있어요.' },
       { id:'editorial', name:'에디토리얼', dur:8.5, render: dyEditorial, edit:[{ t:'caps', idx:[1] }, EDIT_SUB], hint:'넓은 여백 속에 사진 한 장을 조용히 놓은 화보 프레임이에요.' },
       { id:'diptych', name:'더블컷', dur:7.5, render: dyDiptych, edit:[{ t:'caps', idx:[2,3] }], hint:'시간 스탬프와 함께 두 장면을 위아래로 이어 붙였어요.' },
       { id:'timelog', name:'타임로그', dur:6.5, render: dyTimeLog, edit:[{ t:'caps', idx:[4] }, EDIT_PLACE], hint:'풀블리드 한 장면 위에 브이로그 자막을 얹었어요.' },
@@ -4261,11 +4397,121 @@ function renderSceneEditor(){
         grid.appendChild(iv); grid.appendChild(il);
       }
       fields.appendChild(grid);
+    } else if (e.t === 'tripLayout'){
+      const wrap = el('div', 'field');
+      wrap.appendChild(el('label', 'lab', '3분할 배치'));
+      const row = el('div', 'trip-layouts');
+      row.setAttribute('role', 'group'); row.setAttribute('aria-label', '3분할 사진 배치');
+      const curL = tripLayoutId();
+      for (let k = 0; k < TRIP_LAYOUTS.length; k++){
+        (function(L){
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('data-trip-layout', L.id);
+          b.setAttribute('aria-pressed', L.id === curL ? 'true' : 'false');
+          b.innerHTML = (TRIP_LAYOUT_ICONS[L.id] || TRIP_LAYOUT_ICONS.top2) + '<span>' + L.name + '</span>';
+          b.addEventListener('click', function(){ setTriptychLayout(L.id); });
+          row.appendChild(b);
+        })(TRIP_LAYOUTS[k]);
+      }
+      wrap.appendChild(row);
+      fields.appendChild(wrap);
+    } else if (e.t === 'tripSplit'){
+      const hasSplit = tripHasSplit();
+      if (hasSplit){
+        const wrap = el('div', 'field trip-split-row');
+        const head = el('div', 'trip-range-head');
+        head.appendChild(el('label', 'lab', '분할 비율'));
+        const val = el('span', 'val', tripSplitLabel()); val.id = 'tripSplitVal';
+        head.appendChild(val);
+        wrap.appendChild(head);
+        const rg = document.createElement('input');
+        rg.type = 'range'; rg.min = 35; rg.max = 65; rg.step = 1; rg.value = tripSplit();
+        rg.id = 'tripSplitRange';
+        rg.setAttribute('aria-label', '위아래 분할 비율');
+        rg.addEventListener('input', function(){
+          S.triptychSplit = Math.max(35, Math.min(65, Math.round(+rg.value)));
+          val.textContent = tripSplitLabel();
+          persist(); paint(); queueThumbs();
+        });
+        rg.addEventListener('change', function(){ persist(); });
+        wrap.appendChild(rg);
+        fields.appendChild(wrap);
+      } else {
+        fields.appendChild(el('p', 'note', '가로 3단·세로 3단은 세 칸이 똑같이 나뉘어 분할 비율이 필요 없어요.'));
+      }
+    } else if (e.t === 'tripFocus'){
+      const wrap = el('div', 'field');
+      wrap.appendChild(el('label', 'lab', '사진 세로 위치'));
+      const list = el('div', 'trip-focus-list');
+      const cnt = Math.min(3, S.photos.length);
+      for (let k = 0; k < cnt; k++){
+        (function(idx){
+          const v0 = tripFocusFor(idx);
+          const item = el('div', 'trip-focus-item'); item.setAttribute('data-trip-focus', String(idx));
+          const head = el('div', 'trip-focus-head');
+          head.appendChild(el('span', 'lab', (idx + 1) + '번 사진 세로 위치'));
+          const chips = el('div', 'trip-mini-chips');
+          chips.setAttribute('role', 'group');
+          chips.setAttribute('aria-label', (idx + 1) + '번 사진 세로 위치 빠른 선택');
+          for (let c = 0; c < TRIP_FOCUS_CHIPS.length; c++){
+            (function(ch){
+              const cb = document.createElement('button');
+              cb.type = 'button'; cb.textContent = ch.l;
+              cb.setAttribute('data-focus-chip', String(ch.v));
+              cb.setAttribute('aria-pressed', Math.abs(v0 - ch.v) < 0.03 ? 'true' : 'false');
+              cb.addEventListener('click', function(){ updateTripFocus(idx, ch.v); });
+              chips.appendChild(cb);
+            })(TRIP_FOCUS_CHIPS[c]);
+          }
+          head.appendChild(chips);
+          head.appendChild(el('span', 'val', Math.round(v0 * 100) + '%'));
+          item.appendChild(head);
+          const rg = document.createElement('input');
+          rg.type = 'range'; rg.min = 0; rg.max = 100; rg.step = 1; rg.value = Math.round(v0 * 100);
+          rg.setAttribute('aria-label', (idx + 1) + '번 사진 세로 위치');
+          rg.addEventListener('input', function(){ updateTripFocus(idx, (+rg.value) / 100); });
+          item.appendChild(rg);
+          list.appendChild(item);
+        })(k);
+      }
+      wrap.appendChild(list);
+      fields.appendChild(wrap);
     }
   }
   box.appendChild(fields);
   const focusEl = box.querySelector('input, textarea');
   // no autofocus; keep scroll stable
+}
+
+function setTriptychLayout(id){
+  const prev = tripLayoutId();
+  const next = tripLayoutDef(id).id;
+  if (next === prev) return;
+  /* 위2↔위1 기본 비율(44↔56)을 아직 손대지 않았으면 새 배치의 기본 비율로 넘긴다. */
+  if (tripHasSplit(prev) && tripHasSplit(next) && tripSplit() === tripDefaultSplit(prev)){
+    S.triptychSplit = tripDefaultSplit(next);
+  }
+  S.triptychLayout = next;
+  persist();
+  renderSceneEditor();
+  paint(); queueThumbs();
+}
+
+function updateTripFocus(idx, v){
+  setTripFocus(idx, v);
+  persist();
+  const item = document.querySelector('.trip-focus-item[data-trip-focus="' + idx + '"]');
+  if (item){
+    const vv = Math.max(0, Math.min(1, Math.round(v * 100) / 100));
+    const valEl = item.querySelector('.val'); if (valEl) valEl.textContent = Math.round(vv * 100) + '%';
+    const rg = item.querySelector('input[type=range]'); if (rg) rg.value = Math.round(vv * 100);
+    item.querySelectorAll('button[data-focus-chip]').forEach(function(b){
+      const cv = parseFloat(b.getAttribute('data-focus-chip'));
+      b.setAttribute('aria-pressed', Math.abs(vv - cv) < 0.03 ? 'true' : 'false');
+    });
+  }
+  paint(); queueThumbs();
 }
 
 function renderPhotoManager(){
@@ -4916,6 +5162,16 @@ function sceneNotes(sc){
     } else if (e.t === 'nums'){
       const nums = [S.h1v, S.h1l, S.h2v, S.h2l, S.h3v, S.h3l].map(function(v){ return String(v || '').trim(); }).filter(Boolean);
       if (nums.length) lines.push('숫자: ' + nums.join(' · '));
+    } else if (e.t === 'tripLayout'){
+      let line = '3분할 배치: ' + tripLayoutName();
+      if (tripHasSplit()) line += ' (분할 비율 ' + tripSplitLabel() + ')';
+      lines.push(line);
+    } else if (e.t === 'tripFocus'){
+      const parts = [];
+      for (let k = 0; k < Math.min(3, S.photos.length); k++){
+        parts.push((k + 1) + '번 ' + Math.round(tripFocusFor(k) * 100) + '%');
+      }
+      if (parts.length) lines.push('사진 세로 위치: ' + parts.join(' · '));
     }
   }
   if (S.mode === 'grad'){
@@ -5086,6 +5342,9 @@ async function bootStandalone(d){
       }
     } catch(e){}
   }
+  /* 3분할 벤토 상태: 단독 HTML에도 배치·분할 비율·사진 세로 위치를 그대로 살린다. */
+  if (!(d.state && Array.isArray(d.state.triptychFocus))) S.triptychFocus = tripFocusDefaultsForPhotos();
+  sanitizeTriptych();
   TL = buildTimeline(S.mode);
   selectedScene = 0; activeSceneIdx = -1;
   document.body.setAttribute('data-mode', S.mode);
@@ -5394,6 +5653,9 @@ async function loadSaved(){
       sampleSrcMigrated = true;
     }
   }
+  /* 3분할 벤토 상태: 예전 저장본에 없으면 사진에 맞는 기본 세로 초점(들꽃 0.82 등)으로 채운다. */
+  if (!Array.isArray(parsed.triptychFocus)) S.triptychFocus = tripFocusDefaultsForPhotos();
+  sanitizeTriptych();
   if (S.audioKey){
     const ab = await kvGet('aud:' + S.audioKey);
     if (ab){ audioBlobMap.set(S.audioKey, ab); savedImg[S.audioKey] = true; }
