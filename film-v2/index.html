@@ -535,7 +535,26 @@ const LOCKED_POWERED_BY = 'Powered by HONG @zzunee22';
 const LOCKED_POWERED_HEAD = 'Powered by HONG';
 const LOCKED_POWERED_HANDLE = '@zzunee22';
 const IG_PROFILE_URL = 'https://www.instagram.com/zzunee22/';
-const IG_ICON_SVG = '<svg class="ig-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.1" cy="6.9" r="1.25" fill="currentColor"/></svg>';
+/* 풀컬러 그라데이션 인스타그램 아이콘 (인라인 SVG 전용 — 외부 이미지·CORS 없음).
+   같은 페이지에 여러 개가 들어가도 겹치지 않도록 그라데이션 id를 매번 새로 붙인다. */
+let __igIconUid = 0;
+function igIconSvg(){
+  const u = ++__igIconUid;
+  const lin = 'igLin' + u, yel = 'igYel' + u, pur = 'igPur' + u;
+  return '<svg class="ig-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    + '<defs>'
+    + '<linearGradient id="' + lin + '" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="24" y2="12"><stop offset="0" stop-color="#DE3B63"/><stop offset="0.45" stop-color="#D62976"/><stop offset="1" stop-color="#D02E72"/></linearGradient>'
+    + '<radialGradient id="' + yel + '" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(0 24) scale(28.3 12.5)"><stop offset="0" stop-color="#FFE24A"/><stop offset="0.3" stop-color="#FFD23F"/><stop offset="0.52" stop-color="#FFC33F"/><stop offset="0.66" stop-color="#FBA43A"/><stop offset="0.8" stop-color="#F77737"/><stop offset="0.92" stop-color="#EE5A5C"/><stop offset="1" stop-color="#E23A6E" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="' + pur + '" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="scale(27.6 14.9)"><stop offset="0" stop-color="#6B2CF5"/><stop offset="0.45" stop-color="#7B2FF7" stop-opacity="0.86"/><stop offset="0.75" stop-color="#932CD6" stop-opacity="0.42"/><stop offset="0.92" stop-color="#A62CB8" stop-opacity="0.12"/><stop offset="1" stop-color="#B02CAB" stop-opacity="0"/></radialGradient>'
+    + '</defs>'
+    + '<rect width="24" height="24" rx="6" fill="url(#' + lin + ')"/>'
+    + '<rect width="24" height="24" rx="6" fill="url(#' + yel + ')"/>'
+    + '<rect width="24" height="24" rx="6" fill="url(#' + pur + ')"/>'
+    + '<rect x="4.765" y="4.765" width="14.69" height="14.69" rx="4.065" fill="none" stroke="#fff" stroke-width="1.13"/>'
+    + '<circle cx="12.05" cy="12.05" r="3.42" fill="none" stroke="#fff" stroke-width="1.13"/>'
+    + '<circle cx="16.4" cy="7.8" r="0.82" fill="#fff"/>'
+    + '</svg>';
+}
 const DEFAULT_MADE_BY = 'made by 홍쌤';
 const DEFAULT_SCHOOL_PLACE = '축옥고등학교 3학년';
 const DEFAULT_PERSON_NAME = '장릉혁';
@@ -593,7 +612,7 @@ function creditMadeBy(){
   return sanitizeMadeBy(cur);
 }
 function poweredByHtml(linked){
-  const tail = IG_ICON_SVG + '<span>' + LOCKED_POWERED_HANDLE + '</span>';
+  const tail = igIconSvg() + '<span>' + LOCKED_POWERED_HANDLE + '</span>';
   const handle = linked
     ? '<a class="pby-link" href="' + IG_PROFILE_URL + '" target="_blank" rel="noopener noreferrer">' + tail + '</a>'
     : '<span class="pby-handle">' + tail + '</span>';
@@ -1030,13 +1049,37 @@ function drawHeart(ctx, x, y, r, color, rot, alpha){
   ctx.closePath(); ctx.fill(); ctx.restore();
 }
 
-/* 잠금 출처 문구 옆에 붙는 인스타그램 카메라 아이콘 (캔버스용) */
+/* 캔버스용: 풀컬러 그라데이션 인스타그램 아이콘 (바탕 핑크 → 왼쪽 아래 노랑·주황 → 왼쪽 위 보라 → 흰 카메라 글리프) */
 function drawInstagramGlyph(ctx, cx, cy, size){
-  const w = size*0.92, r = w*0.30, lw = Math.max(1.05, w*0.10);
-  ctx.save(); ctx.lineWidth = lw; ctx.strokeStyle = ctx.fillStyle; ctx.lineJoin = 'round';
-  rr(ctx, cx - w/2, cy - w/2, w, w, r); ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, w*0.205, 0, 6.283); ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx + w*0.245, cy - w*0.245, lw*0.66, 0, 6.283); ctx.fill();
+  const w = size*0.92, x = cx - w/2, y = cy - w/2, r = w*0.25;
+  ctx.save();
+  rr(ctx, x, y, w, w, r);
+  const base = ctx.createLinearGradient(x, y, x + w, y);
+  base.addColorStop(0, '#DE3B63'); base.addColorStop(0.45, '#D62976'); base.addColorStop(1, '#D02E72');
+  ctx.fillStyle = base; ctx.fill();
+  rr(ctx, x, y, w, w, r);
+  ctx.save();
+  ctx.translate(x, y + w); ctx.scale(w*1.18, w*0.52);
+  const yel = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  yel.addColorStop(0, '#FFE24A'); yel.addColorStop(0.30, '#FFD23F'); yel.addColorStop(0.52, '#FFC33F');
+  yel.addColorStop(0.66, '#FBA43A'); yel.addColorStop(0.80, '#F77737'); yel.addColorStop(0.92, '#EE5A5C');
+  yel.addColorStop(1, 'rgba(226,58,110,0)');
+  ctx.fillStyle = yel; ctx.fill();
+  ctx.restore();
+  rr(ctx, x, y, w, w, r);
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(w*1.15, w*0.62);
+  const pur = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  pur.addColorStop(0, 'rgba(107,44,245,1)'); pur.addColorStop(0.45, 'rgba(123,47,247,0.86)'); pur.addColorStop(0.75, 'rgba(147,44,214,0.42)');
+  pur.addColorStop(0.92, 'rgba(166,44,184,0.12)'); pur.addColorStop(1, 'rgba(176,44,171,0)');
+  ctx.fillStyle = pur; ctx.fill();
+  ctx.restore();
+  const sw = w*0.047;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = sw; ctx.lineJoin = 'round';
+  rr(ctx, x + w*0.175 + sw/2, y + w*0.175 + sw/2, w*0.659 - sw, w*0.659 - sw, w*0.193 - sw/2);
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + w*0.502, y + w*0.502, w*0.166 - sw/2, 0, 6.2832); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + w*0.6835, y + w*0.325, w*0.034, 0, 6.2832); ctx.fillStyle = '#fff'; ctx.fill();
   ctx.restore();
 }
 /* 캔버스용: "Powered by HONG [IG] @zzunee22" 를 현재 폰트·색으로 그린다 */
