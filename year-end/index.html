@@ -132,7 +132,7 @@ a { color: inherit; }
   padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(6px);
 }
 .preview-live {
-  position: absolute; right: 14px; bottom: 14px; font-size: 10.5px; letter-spacing: .14em; font-weight: 700;
+  position: absolute; left: 14px; bottom: 14px; font-size: 10.5px; letter-spacing: .14em; font-weight: 700;
   background: rgba(8, 9, 12, .58); border: 1px solid rgba(255, 255, 255, .14); color: #d6d9e2;
   padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(6px); display: flex; align-items: center; gap: 6px;
 }
@@ -1144,7 +1144,7 @@ body.presenting .stage-hint { display: none; }
       YE.spaced(ctx, '2026  →  2027', x0, yAfter + U * 18.8, U * 0.5, { size: U * 2.2, color: e.sub, alpha: ebA });
     } else {
       var cx = W / 2, maxW2 = W * 0.85;
-      drawEyebrow(ctx, ebTxt, cx, H * 0.078, e, 'center', ebA);
+      if (!state.__thumb) drawEyebrow(ctx, ebTxt, cx, H * 0.078, e, 'center', ebA);
       var L2 = YE.layoutTitle(ctx, state.title, maxW2, e.isTall ? U * 14 : U * 12.5, U * 7);
       var ty2 = box.y + box.h + U * 6.4 + L2.px * 0.86;
       L2.lines.forEach(function (ln, i) {
@@ -2326,9 +2326,9 @@ body.presenting .stage-hint { display: none; }
     ctx.fillStyle = fg; ctx.fillRect(0, horizon, W, H - horizon);
     /* three parallax pine layers passing by */
     var layers = [
-      { n: 8, h: U * 15, speed: U * 5.5, col: '#0a2036', snow: 'rgba(190,220,245,.35)', base: horizon + U * 1 },
-      { n: 6, h: U * 24, speed: U * 11, col: '#071627', snow: 'rgba(210,235,255,.55)', base: horizon + U * 6 },
-      { n: 4, h: U * 38, speed: U * 20, col: '#040d18', snow: 'rgba(225,242,255,.75)', base: H + U * 6 }
+      { n: 8, h: U * 12, speed: U * 5.5, col: '#0a2036', snow: 'rgba(190,220,245,.35)', base: horizon + U * 0.6 },
+      { n: 6, h: U * 19, speed: U * 11, col: '#071627', snow: 'rgba(210,235,255,.55)', base: horizon + U * 4 },
+      { n: 4, h: U * 19, speed: U * 21, col: '#040d18', snow: 'rgba(225,242,255,.75)', base: H + U * 3.5 }
     ];
     for (var L = 0; L < layers.length; L++) {
       var ly = layers[L];
@@ -3586,7 +3586,7 @@ body.presenting .stage-hint { display: none; }
       if (!cv) continue;
       try {
         var ctx = cv.getContext('2d');
-        YE.drawLandingPreview(ctx, cv.width, cv.height, 1.9, Object.assign({}, S, { theme: id }));
+        YE.drawLandingPreview(ctx, cv.width, cv.height, 1.9, Object.assign({}, S, { theme: id, __thumb: true }));
       } catch (e) { reportOnce(e); }
     }
   }
@@ -4388,6 +4388,15 @@ body.presenting .stage-hint { display: none; }
     }
     return { v: vSel, audioSkipped: true };
   }
+  function yieldNow() {
+    return new Promise(function (resolve) {
+      try {
+        var ch = new MessageChannel();
+        ch.port1.onmessage = function () { resolve(); };
+        ch.port2.postMessage(0);
+      } catch (e) { setTimeout(resolve, 0); }
+    });
+  }
   function renderWebCodecs(W, H, snd, K) {
     var target = new Mp4Muxer.ArrayBufferTarget();
     var mxOpts = { target: target, video: { codec: K.v[1], width: W, height: H, frameRate: 30 }, fastStart: 'in-memory' };
@@ -4437,7 +4446,7 @@ body.presenting .stage-hint { display: none; }
           var bar = $('mp4Bar'); if (bar) bar.value = f / frames;
         }
         var next = Promise.resolve();
-        if (ve.encodeQueueSize > 4) next = wait(2); else next = wait(0);
+        if (ve.encodeQueueSize > 6) next = wait(2); else next = yieldNow();
         return next.then(function () { return loop(f + 1); });
       };
       return loop(0);
