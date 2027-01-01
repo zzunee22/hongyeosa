@@ -4,3 +4,5 @@
 
 - 접속 주소: https://zzunee22.github.io/hongyeosa/
 - 사진과 음악은 서버로 전송되지 않고 기기 안에서만 처리됩니다.
+
+- 스토리 매거진 (졸업·학급·일상): https://zzunee22.github.io/hongyeosa/magazine/
