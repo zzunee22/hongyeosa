@@ -1101,7 +1101,7 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
     g.addColorStop(0, 'rgba(255,186,96,0.28)'); g.addColorStop(0.5, 'rgba(244,150,60,0.08)'); g.addColorStop(1, 'rgba(255,150,60,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.restore();
-    drawBokeh(ctx, W, H, lt, { count: 20, alpha: 0.55, seed: 3, yRange: [0.0, 0.62] });
+    drawBokeh(ctx, W, H, lt, { count: 14, alpha: 0.34, seed: 3, yRange: [0.0, 0.58] });
 
     drawFilmCorners(ctx, W, H, U, inset, len);
 
@@ -1182,11 +1182,11 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
   ctx.fillStyle = g; ctx.fillRect(0, photoBot, W, H - photoBot);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   g = ctx.createRadialGradient(W*0.5, photoBot, 0, W*0.5, photoBot, U*0.7);
-  g.addColorStop(0, 'rgba(255,170,85,0.10)'); g.addColorStop(1, 'rgba(255,150,60,0)');
+  g.addColorStop(0, 'rgba(255,170,85,0.07)'); g.addColorStop(1, 'rgba(255,150,60,0)');
   ctx.fillStyle = g; ctx.fillRect(0, photoBot, W, H - photoBot);
   ctx.restore();
 
-  drawBokeh(ctx, W, H, lt, { count: 14, alpha: 0.38, seed: 3, yRange: [0.0, 0.52] });
+  drawBokeh(ctx, W, H, lt, { count: 12, alpha: 0.30, seed: 3, yRange: [0.0, 0.52] });
   drawFilmCorners(ctx, W, H, U, inset, len);
 
   ctx.save();
@@ -1212,7 +1212,7 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
   const subPx = Math.round(U*(r45 ? 0.042 : 0.046));
   ctx.font = '500 ' + subPx + 'px ' + FONT_SERIF; ctx.fillStyle = '#f6e7ce';
   const subLines = wrapText(ctx, S.subtitle || '', W - padX*2).slice(0, 2);
-  let sy = titleY + subPx * 1.80;
+  let sy = titleY + subPx * 1.95;
   for (let i = 0; i < subLines.length; i++){ ctx.fillText(subLines[i], padX, sy); sy += subPx * 1.32; }
   ctx.fillStyle = PAL.amber; ctx.fillRect(padX, sy - subPx*0.55, U*0.10, Math.max(2, U*0.004));
   const mPx = Math.round(U*(r45 ? 0.026 : 0.030));
@@ -1283,7 +1283,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
     ctx.fillStyle = g; ctx.fillRect(0, 0, splitX, H);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     g = ctx.createRadialGradient(splitX, H*0.52, 0, splitX, H*0.52, U*0.98);
-    g.addColorStop(0, 'rgba(255,170,85,0.32)'); g.addColorStop(0.42, 'rgba(244,150,60,0.12)'); g.addColorStop(1, 'rgba(244,150,60,0)');
+    g.addColorStop(0, 'rgba(255,170,85,0.26)'); g.addColorStop(0.42, 'rgba(244,150,60,0.10)'); g.addColorStop(1, 'rgba(244,150,60,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, splitX, H);
     ctx.restore();
     if (noiseCanvas){
@@ -1307,7 +1307,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
     /* 이음새 따뜻한 빛 번짐 */
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     g = ctx.createLinearGradient(splitX - W*0.04, 0, splitX + W*0.04, 0);
-    g.addColorStop(0, 'rgba(255,170,80,0)'); g.addColorStop(0.5, 'rgba(255,190,110,0.26)'); g.addColorStop(1, 'rgba(255,170,80,0)');
+    g.addColorStop(0, 'rgba(255,170,80,0)'); g.addColorStop(0.5, 'rgba(255,190,110,0.18)'); g.addColorStop(1, 'rgba(255,170,80,0)');
     ctx.fillStyle = g; ctx.fillRect(splitX - W*0.04, 0, W*0.08, H);
     ctx.restore();
 
@@ -1316,7 +1316,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
     const tw = splitX - padL - W*0.045;
     const labelPx = Math.round(U*0.028), subPx = Math.round(U*0.044), placePx = Math.round(U*0.027), datePx = Math.round(U*0.044);
     const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U*0.265, tw, FONT_SERIF);
-    const gap1 = U*0.030, gap2 = U*0.030, gap3 = U*0.032, gap4 = U*0.036, gap5 = U*0.032;
+    const gap1 = U*0.026, gap2 = U*0.042, gap3 = U*0.032, gap4 = U*0.032, gap5 = U*0.030;
     const barH = Math.max(2, U*0.004);
     const totalH = labelPx + gap1 + titlePx + gap2 + barH + gap3 + subPx + gap4 + placePx + gap5 + datePx;
     let y = Math.max(U*0.09, (H - totalH)/2) + drift;
@@ -1362,7 +1362,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
   ctx.fillStyle = g; ctx.fillRect(0, panelTop, W, H - panelTop);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   g = ctx.createRadialGradient(W*0.5, panelTop, 0, W*0.5, panelTop, U*0.88);
-  g.addColorStop(0, 'rgba(255,170,85,0.30)'); g.addColorStop(0.45, 'rgba(244,150,60,0.10)'); g.addColorStop(1, 'rgba(244,150,60,0)');
+  g.addColorStop(0, 'rgba(255,170,85,0.22)'); g.addColorStop(0.45, 'rgba(244,150,60,0.08)'); g.addColorStop(1, 'rgba(244,150,60,0)');
   ctx.fillStyle = g; ctx.fillRect(0, panelTop, W, H - panelTop);
   ctx.restore();
   if (noiseCanvas){
@@ -1373,16 +1373,16 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
   /* 이음새 빛 번짐 */
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   g = ctx.createLinearGradient(0, panelTop - U*0.045, 0, panelTop + U*0.045);
-  g.addColorStop(0, 'rgba(255,170,80,0)'); g.addColorStop(0.5, 'rgba(255,195,115,0.24)'); g.addColorStop(1, 'rgba(255,170,80,0)');
+  g.addColorStop(0, 'rgba(255,170,80,0)'); g.addColorStop(0.5, 'rgba(255,195,115,0.15)'); g.addColorStop(1, 'rgba(255,170,80,0)');
   ctx.fillStyle = g; ctx.fillRect(0, panelTop - U*0.045, W, U*0.09);
   ctx.restore();
-  drawBokeh(ctx, W, H, lt, { count: 12, alpha: 0.35, seed: 9, yRange: [panelTop/H, 1] });
+  drawBokeh(ctx, W, H, lt, { count: 10, alpha: 0.26, seed: 9, yRange: [panelTop/H, 1] });
 
   const padX = W * 0.095;
   const tw = W - padX * 2;
   const labelPx = Math.round(U*0.026), subPx = Math.round(U*0.044), placePx = Math.round(U*0.027), datePx = Math.round(U*0.042);
   const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U*(r45 ? 0.215 : 0.235), tw, FONT_SERIF);
-  const gap1 = U*0.026, gap2 = U*0.026, gap3 = U*0.030, gap4 = U*0.033, gap5 = U*0.031;
+  const gap1 = U*0.022, gap2 = U*0.040, gap3 = U*0.026, gap4 = U*0.030, gap5 = U*0.028;
   const barH = Math.max(2, U*0.0038);
   const totalH = labelPx + gap1 + titlePx + gap2 + barH + gap3 + subPx + gap4 + placePx + gap5 + datePx;
   const panelH = H - panelTop;
