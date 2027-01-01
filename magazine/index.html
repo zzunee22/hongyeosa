@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#140f0b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="졸업 필름 · Analog Film Maker">
-<meta property="og:description" content="졸업은 35mm 다크룸 필름으로, 학급은 하이틴 스크랩북으로, 일상은 미니멀 시네마 브이로그로. MP4·HTML 저장 지원.">
+<meta property="og:description" content="졸업은 35mm 다크룸 필름으로, 학급은 하이틴 스크랩북으로, 일상은 미니멀 시네마 브이로그로. MP4·PPT·HTML 저장 지원.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140f0b'/%3E%3Crect x='8' y='18' width='48' height='28' rx='5' fill='%23f4a638'/%3E%3Crect x='14' y='22' width='5' height='5' rx='1' fill='%23140f0b'/%3E%3Crect x='45' y='22' width='5' height='5' rx='1' fill='%23140f0b'/%3E%3Crect x='14' y='37' width='5' height='5' rx='1' fill='%23140f0b'/%3E%3Crect x='45' y='37' width='5' height='5' rx='1' fill='%23140f0b'/%3E%3Crect x='22' y='22' width='20' height='20' rx='3' fill='%23140f0b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,6 +94,7 @@ canvas{max-width:100%}
 .ctl.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:10px}
 .ctl-primary{background:linear-gradient(180deg,var(--accent-hi),var(--accent-deep));border-color:var(--accent-hi);color:var(--accent-ink);font-weight:700}
 .ctl-html{border-color:var(--accent);color:var(--accent)}
+.ctl-ppt{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .ctl.danger{color:var(--danger);border-color:var(--danger)}
 .mp4-group{display:inline-flex;gap:0;align-items:stretch}
 .mp4-group .ctl{border-top-right-radius:0;border-bottom-right-radius:0}
@@ -104,6 +105,7 @@ canvas{max-width:100%}
 .canvas-box{border-radius:16px;overflow:hidden;background:#0b0705;box-shadow:0 22px 54px var(--shadow),0 0 0 1px var(--line);display:flex;justify-content:center}
 #stage{display:block;width:100%;height:auto;cursor:pointer}
 .canvas-box.port #stage{width:auto;height:min(62vh,560px);max-width:100%}
+.canvas-box.port.r45 #stage{height:min(68vh,620px)}
 .transport{display:flex;align-items:center;gap:10px;margin-top:12px;padding:0 2px}
 .btn-play{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--accent-hi);background:linear-gradient(180deg,var(--accent-hi),var(--accent-deep));color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 16px var(--accent-soft)}
 .btn-play svg{width:20px;height:20px;fill:currentColor}
@@ -119,6 +121,7 @@ input[type=range]{flex:1 1 auto;width:100%;height:26px;accent-color:var(--accent
 .scene-card[aria-current="true"] canvas{box-shadow:0 0 0 2px var(--accent),0 8px 20px var(--accent-soft)}
 .scene-card[aria-current="true"] .sc-name{color:var(--accent)}
 .scene-strip.port .scene-card{flex-basis:72px}
+.scene-strip.port.r45 .scene-card{flex-basis:96px}
 .hint-line{margin:6px 2px 0;font-size:12.5px;color:var(--dim)}
 .save-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .save-row span{font-size:12.5px;color:var(--muted)}
@@ -211,7 +214,7 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
 <body>
 <div id="app">
   <div id="inapp" class="inapp" hidden>
-    <div><b>외부 브라우저에서 열어 주세요</b>카톡·인스타그램·네이버 내장 브라우저에서는 MP4·HTML 저장이 막힐 수 있어요. 크롬·사파리·삼성 인터넷에서 열면 잘 저장돼요.</div>
+    <div><b>외부 브라우저에서 열어 주세요</b>카톡·인스타그램·네이버 내장 브라우저에서는 MP4·PPT·HTML 저장이 막힐 수 있어요. 크롬·사파리·삼성 인터넷에서 열면 잘 저장돼요.</div>
     <div class="btns">
       <button type="button" id="openExt" hidden>브라우저로 열기</button>
       <button type="button" id="copyUrl">주소 복사</button>
@@ -230,7 +233,8 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
     </div>
     <div class="ctrl-row">
       <div class="seg" role="group" aria-label="화면 비율">
-        <button type="button" data-ratio="16:9" aria-pressed="true">가로 16:9</button>
+        <button type="button" data-ratio="16:9" aria-pressed="false">가로 16:9</button>
+        <button type="button" data-ratio="4:5" aria-pressed="true">인스타 4:5</button>
         <button type="button" data-ratio="9:16" aria-pressed="false">세로 9:16</button>
       </div>
       <button type="button" id="btnPhotos" class="ctl">사진 한꺼번에 넣기</button>
@@ -246,6 +250,7 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
         </select>
       </span>
       <button type="button" id="btnHtml" class="ctl ctl-html">HTML 저장</button>
+      <button type="button" id="btnPpt" class="ctl ctl-ppt">PPT 저장</button>
     </div>
     <input id="filePhotos" class="vh" type="file" accept="image/*" multiple aria-label="사진 고르기">
     <input id="fileMusic" class="vh" type="file" accept="audio/*" aria-label="음악 고르기">
@@ -360,6 +365,20 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
   </div>
 </div>
 
+<div id="pptModal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pptTitle">
+    <div class="modal-head">
+      <h2 id="pptTitle">PPT 저장</h2>
+      <button type="button" id="pptClose" class="ctl sm">닫기</button>
+    </div>
+    <div id="pptProg">
+      <div class="row-between"><b id="pptLabel">PPT 슬라이드를 준비하는 중…</b><button type="button" id="pptCancel" class="ctl sm">중단</button></div>
+      <progress id="pptBar" max="1" value="0"></progress>
+      <p class="note">장면마다 한 장씩, 발표자 노트와 함께 .pptx 파일로 만들어요.</p>
+    </div>
+  </div>
+</div>
+
 <div id="viewer" hidden>
   <div class="v-stage"><canvas id="vCanvas" width="1280" height="720" aria-label="필름 재생"></canvas></div>
   <div class="v-ctrl">
@@ -391,7 +410,8 @@ window.addEventListener('unhandledrejection', function(e){
    ============================================================ */
 const $ = function(id){ return document.getElementById(id); };
 const SR = 44100;
-const RATIOS = { '16:9': [16, 9], '9:16': [9, 16] };
+const RATIOS = { '16:9': [16, 9], '4:5': [4, 5], '9:16': [9, 16] };
+const PPTX_CDN = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
 
 const FONT_SANS  = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const FONT_SERIF = '"Noto Serif KR", "Nanum Myeongjo", Georgia, serif';
@@ -451,7 +471,7 @@ const MODES = {
 function defaultState(mode){
   const mp = MODES[mode] || MODES.grad;
   return {
-    mode: mode || 'grad', ratio: '16:9', quality: '1080', autosave: true,
+    mode: mode || 'grad', ratio: '4:5', quality: '1080', autosave: true,
     title: mp.title, subtitle: mp.subtitle, label: mp.label, place: mp.place, date: mp.date,
     letter: mp.letter, closing: mp.closing, fileName: mp.fileName,
     h1v: mp.h1v, h1l: mp.h1l, h2v: mp.h2v, h2l: mp.h2l, h3v: mp.h3v, h3l: mp.h3l,
@@ -487,7 +507,8 @@ let db = null;
 let playing = false, now = 0, rafId = 0, lastTs = 0;
 let selectedScene = 0, activeSceneIdx = -1, thumbsDirty = false, thumbTimer = 0;
 let fsOpen = false;
-let out = null, busyMp4 = false, busyHtml = false, cancelRender = false, outHtmlUrl = '';
+let out = null, busyMp4 = false, busyHtml = false, busyPpt = false, cancelRender = false, outHtmlUrl = '';
+let pptxLoader = null, cancelPpt = false;
 let saveTimer = 0, toastTimer = 0;
 let bokehSprites = [], noiseCanvas = null;
 
@@ -1023,24 +1044,25 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
     spaced(ctx, stamp, tx, cy + ch*0.90, U*0.008);
     ctx.restore();
   } else {
-    const cx = W*0.06, cy = H*0.055, cw = W*0.88, ch = H*0.40;
+    const r45 = Math.abs(W/H - 0.8) < 0.03;
+    const cx = W*0.06, cy = H*(r45 ? 0.05 : 0.055), cw = W*0.88, ch = H*(r45 ? 0.43 : 0.40);
     drawDarkCard(ctx, cx, cy, cw, ch, U);
-    const px = W*0.075, py = H*0.48, pw = W*0.85, ph = H*0.445;
+    const px = W*0.075, py = H*(r45 ? 0.51 : 0.48), pw = W*0.85, ph = H*(r45 ? 0.44 : 0.445);
     drawFramedPhoto(ctx, 0, px, py, pw, ph, 1.05 + p*0.10, 0.5, 0.45, U, 0, -0.008*p);
     const tx = cx + cw*0.07, tw = cw*0.86;
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = PAL.amberL; ctx.font = '600 ' + Math.round(U*0.028) + 'px ' + FONT_ENG;
-    spaced(ctx, (S.label || '').toUpperCase(), tx, cy + ch*0.19, U*0.006);
-    ctx.textAlign = 'right'; ctx.fillStyle = PAL.amber; ctx.font = '600 ' + Math.round(U*0.030) + 'px ' + FONT_ENG;
-    spaced(ctx, stamp, cx + cw*0.93, cy + ch*0.19, U*0.007, 'right');
+    ctx.fillStyle = PAL.amberL; ctx.font = '600 ' + Math.round(U*(r45 ? 0.026 : 0.028)) + 'px ' + FONT_ENG;
+    spaced(ctx, (S.label || '').toUpperCase(), tx, cy + ch*(r45 ? 0.175 : 0.19), U*0.006);
+    ctx.textAlign = 'right'; ctx.fillStyle = PAL.amber; ctx.font = '600 ' + Math.round(U*(r45 ? 0.028 : 0.030)) + 'px ' + FONT_ENG;
+    spaced(ctx, stamp, cx + cw*0.93, cy + ch*(r45 ? 0.175 : 0.19), U*0.007, 'right');
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.cream; ctx.shadowColor = 'rgba(255,170,70,0.45)'; ctx.shadowBlur = U*0.05;
-    fitFontSize(ctx, S.title || '졸업', 700, U*0.185, tw, FONT_SERIF);
-    ctx.fillText(S.title || '졸업', tx, cy + ch*0.58);
+    fitFontSize(ctx, S.title || '졸업', 700, U*(r45 ? 0.155 : 0.185), tw, FONT_SERIF);
+    ctx.fillText(S.title || '졸업', tx, cy + ch*(r45 ? 0.60 : 0.58));
     ctx.shadowBlur = 0;
-    ctx.fillStyle = PAL.amber; ctx.fillRect(tx, cy + ch*0.665, tw*0.22, Math.max(2, U*0.004));
-    ctx.fillStyle = '#f3e2c8'; ctx.font = '500 ' + Math.round(U*0.037) + 'px ' + FONT_SERIF;
-    ctx.fillText(fitTextLine(ctx, S.subtitle || '', tw*0.95), tx, cy + ch*0.80);
+    ctx.fillStyle = PAL.amber; ctx.fillRect(tx, cy + ch*(r45 ? 0.69 : 0.665), tw*0.22, Math.max(2, U*0.004));
+    ctx.fillStyle = '#f3e2c8'; ctx.font = '500 ' + Math.round(U*(r45 ? 0.035 : 0.037)) + 'px ' + FONT_SERIF;
+    ctx.fillText(fitTextLine(ctx, S.subtitle || '', tw*0.95), tx, cy + ch*(r45 ? 0.835 : 0.80));
     ctx.restore();
   }
 }
@@ -1226,7 +1248,15 @@ function gCollage(ctx, W, H, lt, dur, isPort, U){
     { x:0.645, y:0.720, w:0.430, r:-4.5, i:3 },
     { x:0.40, y:0.845, w:0.395, r: 5.0, i:4 }
   ];
-  const layout = isPort ? layoutP : layoutL;
+  const layoutQ = [
+    { x:0.305, y:0.205, w:0.415, r:-6.0, i:0 },
+    { x:0.705, y:0.250, w:0.385, r: 5.0, i:1 },
+    { x:0.500, y:0.455, w:0.400, r: 3.0, i:2 },
+    { x:0.315, y:0.675, w:0.415, r:-4.0, i:3 },
+    { x:0.695, y:0.755, w:0.400, r: 5.0, i:4 }
+  ];
+  const r45 = Math.abs(W/H - 0.8) < 0.03;
+  const layout = r45 ? layoutQ : (isPort ? layoutP : layoutL);
   for (let k = layout.length - 1; k >= 0; k--){
     const f = layout[k];
     const fw = U * f.w;
@@ -1403,20 +1433,21 @@ function gLetter(ctx, W, H, lt, dur, isPort, U){
     ctx.globalAlpha = 1;
   }
 
+  const r45 = isPort && Math.abs(W/H - 0.8) < 0.03;
   let textX, textW, textTop, textBottom;
   if (!isPort){
     textX = cx + cw*0.415; textW = cw*0.54; textTop = cy + ch*0.235; textBottom = cy + ch*0.86;
   } else {
-    textX = cx + cw*0.085; textW = cw*0.83; textTop = cy + ch*0.31; textBottom = cy + ch*0.86;
+    textX = cx + cw*0.085; textW = cw*0.83; textTop = cy + ch*(r45 ? 0.385 : 0.31); textBottom = cy + ch*(r45 ? 0.87 : 0.86);
   }
 
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#3a2617';
-  ctx.font = '600 ' + Math.round(U*(isPort ? 0.052 : 0.050)) + 'px ' + FONT_SERIF;
-  ctx.fillText('마음을 담아', textX, cy + ch*(isPort ? 0.115 : 0.13));
-  ctx.fillStyle = '#c98a3a'; ctx.fillRect(textX, cy + ch*(isPort ? 0.145 : 0.16), textW*0.22, Math.max(2, U*0.004));
+  ctx.font = '600 ' + Math.round(U*(isPort ? (r45 ? 0.046 : 0.052) : 0.050)) + 'px ' + FONT_SERIF;
+  ctx.fillText('마음을 담아', textX, cy + ch*(isPort ? (r45 ? 0.10 : 0.115) : 0.13));
+  ctx.fillStyle = '#c98a3a'; ctx.fillRect(textX, cy + ch*(isPort ? (r45 ? 0.125 : 0.145) : 0.16), textW*0.22, Math.max(2, U*0.004));
 
-  let bodyPx = Math.round(U * (isPort ? 0.031 : 0.030));
+  let bodyPx = Math.round(U * (isPort ? (r45 ? 0.029 : 0.031) : 0.030));
   const areaH = textBottom - textTop;
   let lines, step, maxLines;
   for (;;){
@@ -1464,8 +1495,8 @@ function gLetter(ctx, W, H, lt, dur, isPort, U){
     ctx.fillStyle = 'rgba(250,238,214,0.66)'; ctx.fillRect(-photoW*0.15, -photoW*0.035, photoW*0.30, photoW*0.07);
     ctx.restore();
   } else {
-    const photoW = U*0.27;
-    const px = cx + cw - photoW - cw*0.055, py = cy + ch*0.145;
+    const photoW = U*(r45 ? 0.225 : 0.27);
+    const px = cx + cw - photoW - cw*(r45 ? 0.06 : 0.055), py = cy + ch*(r45 ? 0.13 : 0.145);
     drawMiniPolaroid(ctx, 1, px, py, photoW, 5*Math.PI/180, U);
     ctx.save();
     ctx.translate(px + photoW*0.52, py + photoW*0.03); ctx.rotate(6*Math.PI/180);
@@ -1601,33 +1632,35 @@ function clCover(ctx, W, H, lt, dur, isPort, U){
     drawHeart(ctx, W*0.405, H*0.60, U*0.028, '#ef7c6b', -0.2, 0.9);
     drawSparkle(ctx, W*0.47, H*0.88, U*0.026, '#f5b841', 0.85);
   } else {
+    const r45 = Math.abs(W/H - 0.8) < 0.03;
     const x = W*0.085, maxW = W*0.83;
-    drawBadge(ctx, x, H*0.135, badgeText, U*0.030, '#4d8ef7', '#ffffff', -2, U);
+    const badgeY = H*(r45 ? 0.095 : 0.135);
+    drawBadge(ctx, x, badgeY, badgeText, U*(r45 ? 0.027 : 0.030), '#4d8ef7', '#ffffff', -2, U);
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-    const tPx = fitFontSize(ctx, S.title || '우리 반', 800, U*0.165, maxW, FONT_SANS);
+    const tPx = fitFontSize(ctx, S.title || '우리 반', 800, U*(r45 ? 0.15 : 0.165), maxW, FONT_SANS);
     const lines = wrapText(ctx, S.title || '우리 반', maxW).slice(0, 2);
-    let ty = H*0.135 + tPx*1.25;
+    let ty = badgeY + tPx*(r45 ? 1.15 : 1.25);
     for (let i = 0; i < lines.length; i++){
       ctx.save(); ctx.shadowColor = 'rgba(36,42,56,0.18)'; ctx.shadowBlur = U*0.02; ctx.shadowOffsetY = U*0.008;
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(6, U*0.034); ctx.strokeText(lines[i], x, ty); ctx.restore();
       ctx.fillStyle = CLS.ink; ctx.fillText(lines[i], x, ty);
-      ty += tPx*1.1;
+      ty += tPx*(r45 ? 1.05 : 1.1);
     }
-    const subPx = Math.round(U*0.044);
+    const subPx = Math.round(U*(r45 ? 0.041 : 0.044));
     ctx.font = '700 ' + subPx + 'px ' + FONT_HAND;
     const sub = S.subtitle || '함께 쓴 1년의 페이지';
     const sw = Math.min(maxW, ctx.measureText(sub).width);
     ctx.fillStyle = 'rgba(245,184,65,0.6)';
     rr(ctx, x - U*0.008, ty - subPx*0.80, sw + U*0.016, subPx*1.02, subPx*0.2); ctx.fill();
     ctx.fillStyle = CLS.ink; ctx.fillText(sub, x, ty);
-    ty += subPx*1.55;
+    ty += subPx*(r45 ? 1.5 : 1.55);
     ctx.fillStyle = CLS.muted; ctx.font = '600 ' + Math.round(U*0.028) + 'px ' + FONT_SANS;
     ctx.fillText(fitTextLine(ctx, [S.place, S.date].filter(Boolean).join('  ·  '), maxW), x, ty);
     ctx.restore();
-    const pw = U*0.78;
-    clsPolaroid(ctx, 0, W*0.51, H*0.715 + bob, pw, -2.5*Math.PI/180, captionAt(0), U, { tape: 'rgba(250,238,205,0.84)', pattern: 'plain', tapeRot: 2, tapeW: 0.44 });
-    drawSparkle(ctx, W*0.88, H*0.15, U*0.034*(0.8 + 0.2*Math.sin(lt*2.2)), '#f5b841', 0.95);
-    drawHeart(ctx, W*0.12, H*0.50, U*0.03, '#ef7c6b', -0.2, 0.9);
+    const pw = U*(r45 ? 0.60 : 0.78);
+    clsPolaroid(ctx, 0, W*0.51, H*(r45 ? 0.71 : 0.715) + bob, pw, (r45 ? -2.0 : -2.5)*Math.PI/180, captionAt(0), U, { tape: 'rgba(250,238,205,0.84)', pattern: 'plain', tapeRot: 2, tapeW: 0.44 });
+    drawSparkle(ctx, W*0.88, H*(r45 ? 0.115 : 0.15), U*(r45 ? 0.03 : 0.034)*(0.8 + 0.2*Math.sin(lt*2.2)), '#f5b841', 0.95);
+    drawHeart(ctx, W*0.09, H*(r45 ? 0.47 : 0.50), U*0.03, '#ef7c6b', -0.2, 0.9);
   }
 }
 
@@ -1728,7 +1761,15 @@ function clScrapbook(ctx, W, H, lt, dur, isPort, U){
     { x:0.655, y:0.695, w:0.470, r:-5.0, i:3, tape:'#4d8ef7', pat:'dot' },
     { x:0.405, y:0.855, w:0.455, r: 4.0, i:4, tape:'#f5b841', pat:'stripe' }
   ];
-  const layout = isPort ? layoutP : layoutL;
+  const layoutQ = [
+    { x:0.300, y:0.205, w:0.405, r:-4.5, i:0, tape:'#4d8ef7', pat:'stripe' },
+    { x:0.705, y:0.255, w:0.365, r: 4.5, i:1, tape:'#f5b841', pat:'dot' },
+    { x:0.300, y:0.480, w:0.385, r: 3.0, i:2, tape:'#ef7c6b', pat:'stripe' },
+    { x:0.690, y:0.545, w:0.385, r:-4.0, i:3, tape:'#4d8ef7', pat:'dot' },
+    { x:0.485, y:0.790, w:0.395, r: 4.0, i:4, tape:'#f5b841', pat:'stripe' }
+  ];
+  const r45 = Math.abs(W/H - 0.8) < 0.03;
+  const layout = r45 ? layoutQ : (isPort ? layoutP : layoutL);
   for (let k = layout.length - 1; k >= 0; k--){
     const f = layout[k];
     const cx = W*f.x + Math.sin(lt*0.6 + k*1.6)*U*0.007;
@@ -1930,7 +1971,8 @@ function clEnding(ctx, W, H, lt, dur, isPort, U){
   }
   ctx.stroke();
 
-  let fs = Math.round(U * (isPort ? 0.036 : 0.033));
+  const r45 = isPort && Math.abs(W/H - 0.8) < 0.03;
+  let fs = Math.round(U * (isPort ? (r45 ? 0.028 : 0.036) : 0.033));
   const areaTop = by + bh*0.325, areaH = bh*0.495;
   let lines, step, maxLines;
   for (;;){
@@ -1996,20 +2038,21 @@ function dyLetterbox(ctx, W, H, lt, dur, isPort, U){
   ctx.restore();
 
   const stamp = (S.date || '2027. 01. 01').replace(/\./g, ' · ').replace(/\s*—\s*/g, ' · ').replace(/\s+/g, ' ').trim() + '   SEOUL';
+  const r45 = isPort && Math.abs(W/H - 0.8) < 0.03;
   const tx = isPort ? W/2 : W*0.075;
   const align = isPort ? 'center' : 'left';
-  const baseY = isPort ? H*0.70 : H*0.665;
+  const baseY = isPort ? H*(r45 ? 0.655 : 0.70) : H*0.665;
   ctx.save(); ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = U*0.02;
   ctx.fillStyle = 'rgba(255,253,249,0.92)'; ctx.font = '500 ' + Math.round(U*(isPort ? 0.024 : 0.022)) + 'px ' + FONT_SANS;
   spaced(ctx, stamp.toUpperCase(), tx, baseY, U*0.007, align);
   ctx.fillStyle = '#fffdf9';
-  const tPx = fitFontSize(ctx, S.title || '일상', 500, U*(isPort ? 0.15 : 0.125), W*(isPort ? 0.82 : 0.62), FONT_SERIF);
+  const tPx = fitFontSize(ctx, S.title || '일상', 500, U*(isPort ? (r45 ? 0.135 : 0.15) : 0.125), W*(isPort ? 0.82 : 0.62), FONT_SERIF);
   ctx.fillText(S.title || '일상', tx, baseY + tPx*1.05);
   ctx.shadowBlur = 0;
   ctx.fillStyle = 'rgba(255,253,249,0.75)';
   ctx.fillRect(align === 'center' ? W/2 - U*0.04 : tx, baseY + tPx*1.05 + U*0.035, U*0.08, Math.max(1, U*0.0018));
-  ctx.fillStyle = 'rgba(255,253,249,0.9)'; ctx.font = '400 ' + Math.round(U*(isPort ? 0.038 : 0.034)) + 'px ' + FONT_SERIF;
+  ctx.fillStyle = 'rgba(255,253,249,0.9)'; ctx.font = '400 ' + Math.round(U*(isPort ? (r45 ? 0.036 : 0.038) : 0.034)) + 'px ' + FONT_SERIF;
   ctx.fillText(S.subtitle || '', tx, baseY + tPx*1.05 + U*0.095);
   ctx.restore();
 }
@@ -2630,6 +2673,7 @@ async function getAudioBuffer(){
    재생 엔진
    ============================================================ */
 function previewSize(){
+  if (S.ratio === '4:5') return [1080, 1350];
   const r = RATIOS[S.ratio] || RATIOS['16:9'];
   const a = r[0], b = r[1];
   if (a > b){ let W = 1280, H = Math.round(1280*b/a); return [W - W%2, H - H%2]; }
@@ -2734,9 +2778,12 @@ function applyTheme(){
 }
 
 function applyRatioClasses(){
-  const isPort = S.ratio === '9:16';
-  const box = $('canvasBox'); if (box) box.classList.toggle('port', isPort);
-  const strip = $('sceneStrip'); if (strip) strip.classList.toggle('port', isPort);
+  const isPort = S.ratio !== '16:9';
+  const is45 = S.ratio === '4:5';
+  const box = $('canvasBox');
+  if (box){ box.classList.toggle('port', isPort); box.classList.toggle('r45', is45); }
+  const strip = $('sceneStrip');
+  if (strip){ strip.classList.toggle('port', isPort); strip.classList.toggle('r45', is45); }
 }
 
 function musicLabel(){
@@ -2914,7 +2961,7 @@ function renderThumbs(){
   thumbsDirty = false;
   const strip = $('sceneStrip'); if (!strip) return;
   const isPort = S.ratio === '9:16';
-  const tw = isPort ? 144 : 224, th = isPort ? 256 : 126;
+  const tw = S.ratio === '4:5' ? 144 : (isPort ? 144 : 224), th = S.ratio === '4:5' ? 180 : (isPort ? 256 : 126);
   strip.innerHTML = '';
   for (let i = 0; i < TL.list.length; i++){
     const s = TL.list[i];
@@ -3267,6 +3314,16 @@ async function renderFallback(W, H, snd){
   return new Blob(parts, { type: (type || 'video/webm').split(';')[0] });
 }
 
+function exportDims(){
+  if (S.ratio === '4:5'){
+    // 인스타 피드 4:5 — 1080p: 1080×1350 / 720p: 864×1080
+    return S.quality === '720' ? [864, 1080] : [1080, 1350];
+  }
+  const r = RATIOS[S.ratio] || RATIOS['16:9'];
+  const k = +S.quality / Math.min(r[0], r[1]);
+  return [Math.round(r[0] * k / 2) * 2, Math.round(r[1] * k / 2) * 2];
+}
+
 function updateShareVisibility(){
   const sh = $('mp4Share'); if (!sh) return;
   try {
@@ -3292,10 +3349,8 @@ async function startMp4Export(){
   try {
     if (document.fonts && document.fonts.ready){ try { await document.fonts.ready; } catch(e){} }
     const snd = await renderAudioTrack(TL.total);
-    const r = RATIOS[S.ratio] || RATIOS['16:9'];
-    const k = +S.quality / Math.min(r[0], r[1]);
-    const W = Math.round(r[0] * k / 2) * 2;
-    const H = Math.round(r[1] * k / 2) * 2;
+    const dims = exportDims();
+    const W = dims[0], H = dims[1];
     const K = await chooseCodecs(W, H, S.quality === '1080' ? 8e6 : 4e6, !!snd);
     let blob;
     if (K){
@@ -3429,6 +3484,140 @@ async function saveHtml(){
 }
 
 /* ============================================================
+   PPT 저장 (PptxGenJS 동적 로드 → 장면별 슬라이드 + 발표자 노트)
+   ============================================================ */
+const PPT_SLIDES = {
+  '16:9': { w: 10, h: 5.625, cw: 1600, ch: 900 },
+  '4:5':  { w: 8, h: 10, cw: 1280, ch: 1600 },
+  '9:16': { w: 5.625, h: 10, cw: 900, ch: 1600 }
+};
+
+function loadPptxLib(){
+  if (window.PptxGenJS) return Promise.resolve(window.PptxGenJS);
+  if (pptxLoader) return pptxLoader;
+  pptxLoader = new Promise(function(res, rej){
+    let done = false;
+    const finish = function(fn, v){ if (done) return; done = true; fn(v); };
+    try {
+      const s = document.createElement('script');
+      s.src = PPTX_CDN; s.async = true;
+      s.onload = function(){
+        if (window.PptxGenJS) finish(res, window.PptxGenJS);
+        else finish(rej, new Error('pptx-missing'));
+      };
+      s.onerror = function(){ finish(rej, new Error('pptx-cdn-error')); };
+      document.head.appendChild(s);
+      setTimeout(function(){ finish(rej, new Error('pptx-timeout')); }, 15000);
+    } catch(e){ finish(rej, e); }
+  }).catch(function(e){ pptxLoader = null; throw e; });
+  return pptxLoader;
+}
+
+function sceneNotes(sc){
+  const lines = [sc.name + ' 장면'];
+  const edits = sc.edit || [];
+  for (let i = 0; i < edits.length; i++){
+    const e = edits[i];
+    if (e.t === 'text' || e.t === 'letter'){
+      const v = String(S[e.k] || '').trim();
+      if (v) lines.push(e.l + ': ' + v);
+    } else if (e.t === 'caps'){
+      const indices = e.idx === 'all' ? S.photos.map(function(_, k){ return k; }) : e.idx;
+      const seen = {};
+      for (let j = 0; j < indices.length; j++){
+        const idx = normIdx(indices[j]);
+        if (idx < 0 || seen[idx]) continue;
+        seen[idx] = 1;
+        const cap = String((S.photos[idx] && S.photos[idx].caption) || '').trim();
+        if (cap) lines.push('사진 ' + (idx + 1) + ': ' + cap);
+      }
+    } else if (e.t === 'nums'){
+      const nums = [S.h1v, S.h1l, S.h2v, S.h2l, S.h3v, S.h3l].map(function(v){ return String(v || '').trim(); }).filter(Boolean);
+      if (nums.length) lines.push('숫자: ' + nums.join(' · '));
+    }
+  }
+  return lines.join('\n');
+}
+
+function triggerBlobDownload(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ try { a.remove(); } catch(e){} URL.revokeObjectURL(url); }, 4000);
+}
+
+async function startPptExport(){
+  if (busyPpt) return;
+  pause();
+  busyPpt = true; cancelPpt = false;
+  const modal = $('pptModal');
+  if (modal) modal.hidden = false;
+  const lbl = $('pptLabel');
+  const bar = $('pptBar');
+  if (lbl) lbl.textContent = 'PPT 슬라이드를 준비하는 중…';
+  if (bar) bar.value = 0;
+  if ($('pptCancel')) $('pptCancel').hidden = false;
+  try {
+    if (document.fonts && document.fonts.ready){ try { await document.fonts.ready; } catch(e){} }
+    const Pptx = await loadPptxLib();
+    const key = PPT_SLIDES[S.ratio] ? S.ratio : '16:9';
+    const cfg = PPT_SLIDES[key];
+    const pptx = new Pptx();
+    pptx.defineLayout({ name: 'FILM_SLIDE', width: cfg.w, height: cfg.h });
+    pptx.layout = 'FILM_SLIDE';
+    pptx.author = '홍쌤';
+    pptx.company = 'HONG';
+    pptx.title = S.fileName || (MODES[S.mode] && MODES[S.mode].fileName) || '필름';
+
+    const list = TL.list;
+    const c = document.createElement('canvas');
+    c.width = cfg.cw; c.height = cfg.ch;
+    const ctx = c.getContext('2d', { alpha: false });
+    for (let i = 0; i < list.length; i++){
+      if (cancelPpt) throw new Error('cancel');
+      const sc = list[i];
+      if (lbl) lbl.textContent = 'PPT 슬라이드 만드는 중... (' + (i + 1) + '/' + list.length + ')';
+      if (bar) bar.value = i / list.length;
+      await wait(16);
+      if (cancelPpt) throw new Error('cancel');
+      const local = i === 0 ? 0 : Math.min(sc.dur * 0.55, sc.dur - 0.1);
+      drawFrame(ctx, cfg.cw, cfg.ch, sc.start + local);
+      const dataUrl = c.toDataURL('image/jpeg', 0.90);
+      const slide = pptx.addSlide();
+      slide.background = { color: '0B0705' };
+      slide.addImage({ data: dataUrl, x: 0, y: 0, w: cfg.w, h: cfg.h });
+      const notes = sceneNotes(sc);
+      try { slide.addNotes(notes); }
+      catch(e){ try { slide.addNotes([{ text: notes }]); } catch(_e){} }
+    }
+    if (lbl) lbl.textContent = 'PPT 파일로 묶는 중…';
+    if (bar) bar.value = 0.95;
+    await wait(16);
+    if (cancelPpt) throw new Error('cancel');
+    const blob = await pptx.write({ outputType: 'blob' });
+    const cleanName = (S.fileName || (MODES[S.mode] && MODES[S.mode].fileName) || '졸업필름_2027').replace(/[\\/:*?"<>|]/g, ' ').trim() || '졸업필름_2027';
+    triggerBlobDownload(blob, cleanName + '.pptx');
+    if (bar) bar.value = 1;
+    if (modal) modal.hidden = true;
+    window.__filmDebug.lastPpt = { name: cleanName + '.pptx', size: blob.size, slides: list.length, ratio: key, w: cfg.w, h: cfg.h };
+    toast('PPT 파일을 저장했어요 · 슬라이드 ' + list.length + '장');
+  } catch(err){
+    if (modal) modal.hidden = true;
+    if (cancelPpt){ toast('PPT 만들기를 멈췄어요.'); }
+    else if (err && (err.message === 'pptx-cdn-error' || err.message === 'pptx-timeout' || err.message === 'pptx-missing')){
+      toast('PPT 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+    } else {
+      console.warn('ppt save failed:', err);
+      toast('PPT 파일을 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }
+  } finally {
+    busyPpt = false; cancelPpt = false;
+    if (modal) modal.hidden = true;
+  }
+}
+
+/* ============================================================
    단독 뷰어 모드
    ============================================================ */
 function layoutViewer(){
@@ -3536,7 +3725,7 @@ function wireApp(){
       paint();
       queueThumbs(true);
       if (fsOpen) layoutFs();
-      toast(r === '9:16' ? '세로 9:16 구도로 바꿨어요.' : '가로 16:9 구도로 바꿨어요.');
+      toast(r === '9:16' ? '세로 9:16 구도로 바꿨어요.' : (r === '4:5' ? '인스타 4:5 구도로 바꿨어요.' : '가로 16:9 구도로 바꿨어요.'));
     });
   });
 
@@ -3589,6 +3778,12 @@ function wireApp(){
   $('selQuality').addEventListener('change', function(e){ S.quality = e.target.value; persist(); });
 
   $('btnHtml').addEventListener('click', saveHtml);
+  $('btnPpt').addEventListener('click', startPptExport);
+  $('pptCancel').addEventListener('click', function(){ cancelPpt = true; });
+  $('pptClose').addEventListener('click', function(){
+    if (busyPpt){ cancelPpt = true; return; }
+    $('pptModal').hidden = true;
+  });
 
   $('playBtn').addEventListener('click', togglePlay);
   $('stage').addEventListener('click', togglePlay);
@@ -3742,7 +3937,10 @@ window.__filmDebug = {
   ratio: function(r){ S.ratio = r; applyRatioClasses(); paint(); queueThumbs(); },
   drawFrame: drawFrame,
   buildHtml: async function(){ return buildStandaloneHtml(await collectExportData()); },
-  lastHtmlSize: 0
+  saveHtml: saveHtml,
+  ppt: startPptExport,
+  lastHtmlSize: 0,
+  lastPpt: null
 };
 
 wireFreeEvents();
