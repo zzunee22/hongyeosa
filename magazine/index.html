@@ -2817,6 +2817,8 @@ function renderCreditUi(){
   const f2 = $('footPoweredBy'); if (f2) f2.textContent = LOCKED_POWERED_BY;
   const v2 = $('vFootPoweredBy'); if (v2) v2.textContent = LOCKED_POWERED_BY;
   const badge = $('lockedPoweredBy'); if (badge) badge.textContent = '🔒 ' + LOCKED_POWERED_BY;
+  const mp = MODES[S && S.mode];
+  if (mp) document.title = mp.brand + ' · ' + made;
 }
 
 function applyTheme(){
