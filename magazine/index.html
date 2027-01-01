@@ -5970,6 +5970,7 @@ async function bootApp(){
   renderChips();
   renderSceneEditor();
   renderPhotoManager();
+  updateDurationUi();
   $('fFileName').value = S.fileName || '';
   await fontsReady();
   paint();
@@ -6034,8 +6035,10 @@ window.__filmDebug = {
         const srcDur = (S.music === 'custom') ? 0 : (bgmBufs[S.music] ? bgmBufs[S.music].duration : 0);
         if (srcDur && buf.duration > srcDur + 0.5){
           const d0 = buf.getChannelData(0);
-          const from = Math.floor((srcDur + 0.3) * buf.sampleRate);
-          const to = Math.min(d0.length, Math.floor(Math.max(from + 1, buf.duration - 2.7) * buf.sampleRate));
+          const fromS = srcDur + 0.3;
+          const toS = Math.max(fromS + 0.1, buf.duration - 2.7);
+          const from = Math.floor(fromS * buf.sampleRate);
+          const to = Math.min(d0.length, Math.floor(toS * buf.sampleRate));
           let lpk = 0, lsum = 0, ln = 0;
           for (let i = from; i < to; i += 53){ const v = Math.abs(d0[i]); if (v > lpk) lpk = v; lsum += v * v; ln++; }
           loop = { sourceDuration: +srcDur.toFixed(3), from: +(from / buf.sampleRate).toFixed(2), to: +(to / buf.sampleRate).toFixed(2), peak: lpk, rms: Math.sqrt(lsum / Math.max(1, ln)), samples: ln };
