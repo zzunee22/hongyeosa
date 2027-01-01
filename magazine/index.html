@@ -3055,9 +3055,9 @@ function dyLetterbox(ctx, W, H, lt, dur, isPort, U){
 
   ctx.save(); ctx.fillStyle = 'rgba(255,253,249,0.62)'; ctx.font = '500 ' + Math.round(U*0.019) + 'px ' + FONT_SANS; ctx.textBaseline = 'middle';
   ctx.textAlign = 'left'; spaced(ctx, 'A DAY LOG', W*0.055, bar*0.52, U*0.005);
-  ctx.font = '500 ' + Math.round(U*0.019) + 'px ' + FONT_KKOMI;
+  ctx.font = '500 ' + Math.round(U*0.023) + 'px ' + FONT_KKOMI; ctx.fillStyle = 'rgba(255,253,249,0.76)';
   ctx.textAlign = 'right'; spaced(ctx, (S.place || '').toUpperCase(), W*0.945, bar*0.52, U*0.005, 'right');
-  ctx.font = '500 ' + Math.round(U*0.019) + 'px ' + FONT_SANS;
+  ctx.fillStyle = 'rgba(255,253,249,0.62)'; ctx.font = '500 ' + Math.round(U*0.019) + 'px ' + FONT_SANS;
   ctx.textAlign = 'left'; ctx.fillText('FILM · 01', W*0.055, H - bar*0.5);
   ctx.textAlign = 'right'; ctx.fillText(S.date || '', W*0.945, H - bar*0.5);
   ctx.restore();
@@ -3427,7 +3427,7 @@ function dyDiptych(ctx, W, H, lt, dur, isPort, U){
     ctx.fillText(fitTextLine(ctx, captionAt(s.idx), pw), s.x, s.y + ph + U*0.044);
     ctx.restore();
   }
-  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = DLY.muted; ctx.font = '500 ' + Math.round(U*0.020) + 'px ' + FONT_KKOMI; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = DLY.muted; ctx.font = '500 ' + Math.round(U*0.023) + 'px ' + FONT_KKOMI; ctx.textBaseline = 'middle';
   spaced(ctx, (S.date || '') + '   ·   ' + (S.place || ''), W/2, H*0.955, U*0.004, 'center');
   ctx.restore();
 }
