@@ -229,8 +229,8 @@ textarea.inp{resize:vertical;min-height:92px;font-family:var(--serif)}
 .foot b{color:var(--muted);font-size:13.5px}
 .foot .eng{font-family:var(--eng);letter-spacing:.08em;color:var(--accent);font-weight:600}
 .foot p{margin:4px 0 0;font-size:12px}
-.foot .font-credit{display:none;margin-top:2px;font-size:11px;color:var(--dim);letter-spacing:.02em}
-body[data-mode="grad"] .foot .font-credit{display:block}
+.foot .font-credit{display:block;margin-top:2px;font-size:11px;color:var(--dim);letter-spacing:.02em}
+body[data-mode="grad"] .foot .font-credit,body[data-mode="class"] .foot .font-credit,body[data-mode="daily"] .foot .font-credit{display:block}
 /* credit: made by (editable) + Powered by (locked) */
 .credit-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 15px;box-shadow:0 8px 26px var(--shadow);display:flex;flex-direction:column;gap:10px}
 .credit-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -2581,7 +2581,7 @@ function clsPolaroid(ctx, idx, cx, cy, w, rot, caption, U, opts){
   rr(ctx, -w/2, -h/2, w, h, w*0.022); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
   drawPhotoAt(ctx, idx, -w/2 + pad, -h/2 + pad, w - pad*2, ph, 1.04, 0.5, 0.45, w*0.01);
   if (caption){
-    const fs = fitShrink(ctx, caption, 700, FONT_HAND, Math.max(10, Math.round(w * 0.088)), w - pad*2.4, Math.max(9, Math.round(w * 0.054)));
+    const fs = fitShrink(ctx, caption, 700, FONT_KKOMI, Math.max(10, Math.round(w * 0.088)), w - pad*2.4, Math.max(9, Math.round(w * 0.054)));
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const txt = fitTextLine(ctx, caption, w - pad*2.4);
     const tw = Math.min(w - pad*2.4, ctx.measureText(txt).width);
@@ -2640,7 +2640,7 @@ function clCover(ctx, W, H, lt, dur, isPort, U){
       ty += tPx*1.12;
     }
     const subPx = Math.round(U*0.043);
-    ctx.font = '700 ' + subPx + 'px ' + FONT_HAND;
+    ctx.font = '700 ' + subPx + 'px ' + FONT_KKOMI;
     const sub = S.subtitle || '함께 쓴 1년의 페이지';
     const sw = Math.min(maxW, ctx.measureText(sub).width);
     ctx.fillStyle = 'rgba(245,184,65,0.6)';
@@ -2670,7 +2670,7 @@ function clCover(ctx, W, H, lt, dur, isPort, U){
       ty += tPx*(r45 ? 1.05 : 1.1);
     }
     const subPx = Math.round(U*(r45 ? 0.041 : 0.044));
-    ctx.font = '700 ' + subPx + 'px ' + FONT_HAND;
+    ctx.font = '700 ' + subPx + 'px ' + FONT_KKOMI;
     const sub = S.subtitle || '함께 쓴 1년의 페이지';
     const sw = Math.min(maxW, ctx.measureText(sub).width);
     ctx.fillStyle = 'rgba(245,184,65,0.6)';
@@ -2706,7 +2706,7 @@ function youthAccentBar(ctx, x, y, w, h, U, label, rightTop, rightBottom){
   ctx.font = '800 ' + fs2 + 'px ' + FONT_SANS;
   ctx.textAlign = 'center'; ctx.fillText(rightTop, x + w1 + gap + w2/2, y + h*0.52);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 ' + Math.round(h*0.42) + 'px ' + FONT_HAND;
+  ctx.font = '700 ' + Math.round(h*0.42) + 'px ' + FONT_KKOMI;
   ctx.fillText(rightBottom, x + w1 + w2 + gap*2 + w3/2, y + h*0.52);
   ctx.restore();
 }
@@ -2849,7 +2849,7 @@ function clHighlight(ctx, W, H, lt, dur, isPort, U){
       fitFontSize(ctx, it[0], 800, U*0.13, cw*0.84, FONT_SANS);
       ctx.fillStyle = CLS.ink; ctx.fillText(it[0], 0, ch*0.03);
       ctx.fillStyle = it[2];
-      fitShrink(ctx, it[1], 700, FONT_HAND, Math.round(U*0.052), cw*0.86, Math.round(U*0.036));
+      fitShrink(ctx, it[1], 700, FONT_KKOMI, Math.round(U*0.052), cw*0.86, Math.round(U*0.036));
       ctx.fillText(fitTextLine(ctx, it[1], cw*0.86), 0, ch*0.285);
       // dotted divider
       ctx.strokeStyle = 'rgba(36,42,56,0.16)'; ctx.lineWidth = Math.max(1.2, U*0.002); ctx.setLineDash([U*0.008, U*0.008]);
@@ -2874,7 +2874,7 @@ function clHighlight(ctx, W, H, lt, dur, isPort, U){
       fitFontSize(ctx, it[0], 800, U*0.10, cw*0.30, FONT_SANS);
       ctx.fillStyle = '#ffffff'; ctx.fillText(it[0], -cw/2 + cw*0.18, 0);
       ctx.fillStyle = CLS.ink; ctx.textAlign = 'left';
-      fitShrink(ctx, it[1], 700, FONT_HAND, Math.round(U*0.05), cw*0.55, Math.round(U*0.034));
+      fitShrink(ctx, it[1], 700, FONT_KKOMI, Math.round(U*0.05), cw*0.55, Math.round(U*0.034));
       ctx.fillText(fitTextLine(ctx, it[1], cw*0.55), -cw/2 + cw*0.42, 0);
       drawWashi(ctx, 0, -ch/2, cw*0.26, U*0.055, 0, 'rgba(250,238,205,0.92)', 'plain', 0.95);
       ctx.restore();
@@ -2927,7 +2927,7 @@ function clGrid(ctx, W, H, lt, dur, isPort, U){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('0' + (k + 1), -cellW/2 + U*0.048, -cellH/2 + U*0.05);
     // caption chip inside bottom-left
-    const fs = fitShrink(ctx, captionAt(k), 700, FONT_HAND, Math.max(10, Math.round(U*0.032)), cellW*0.78, Math.max(9, Math.round(U*0.022)));
+    const fs = fitShrink(ctx, captionAt(k), 700, FONT_KKOMI, Math.max(10, Math.round(U*0.032)), cellW*0.78, Math.max(9, Math.round(U*0.022)));
     const txt = fitTextLine(ctx, captionAt(k), cellW*0.78);
     const tw = ctx.measureText(txt).width + U*0.028;
     rr(ctx, -cellW/2 + b + U*0.012, cellH/2 - b - U*0.012 - U*0.05, tw, U*0.05, U*0.014);
@@ -2982,7 +2982,7 @@ function clEnding(ctx, W, H, lt, dur, isPort, U){
   ctx.save();
   ctx.fillStyle = '#fdf6e4'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.shadowColor = 'rgba(255,255,255,0.25)'; ctx.shadowBlur = U*0.012;
-  fitFontSize(ctx, S.closing || '함께여서 고마웠어', 700, U*(isPort ? 0.082 : 0.072), tw, FONT_SERIF);
+  fitFontSize(ctx, S.closing || '함께여서 고마웠어', 700, U*(isPort ? 0.082 : 0.072), tw, FONT_KKOMI);
   ctx.fillText(fitTextLine(ctx, S.closing || '함께여서 고마웠어', tw), W/2, by + bh*0.205);
   ctx.shadowBlur = 0;
   ctx.strokeStyle = 'rgba(245,184,65,0.9)'; ctx.lineWidth = Math.max(2, U*0.004); ctx.lineCap = 'round';
@@ -2999,7 +2999,7 @@ function clEnding(ctx, W, H, lt, dur, isPort, U){
   const areaTop = by + bh*0.325, areaH = bh*0.495;
   let lines, step, maxLines;
   for (;;){
-    ctx.font = '700 ' + fs + 'px ' + FONT_HAND;
+    ctx.font = '700 ' + fs + 'px ' + FONT_KKOMI;
     lines = wrapText(ctx, S.letter || '', tw);
     step = fs * 1.42;
     maxLines = Math.floor(areaH / step);
@@ -3012,13 +3012,13 @@ function clEnding(ctx, W, H, lt, dur, isPort, U){
     const a = easeOut((lt - 0.3 - i*0.38) / 0.55);
     if (a <= 0) continue;
     ctx.save(); ctx.globalAlpha = 0.3 + 0.7*a;
-    ctx.fillStyle = '#f4ecd8'; ctx.font = '700 ' + fs + 'px ' + FONT_HAND;
+    ctx.fillStyle = '#f4ecd8'; ctx.font = '700 ' + fs + 'px ' + FONT_KKOMI;
     ctx.fillText(lines[i], W/2, areaTop + i*step + (1 - a)*U*0.006);
     ctx.restore();
   }
   const sigA = easeOut((lt - 0.5 - lines.length*0.38) / 0.6);
   ctx.save(); ctx.globalAlpha = 0.25 + 0.75*sigA;
-  ctx.fillStyle = 'rgba(245,184,65,0.95)'; ctx.font = '700 ' + Math.round(U*0.028) + 'px ' + FONT_HAND;
+  ctx.fillStyle = 'rgba(245,184,65,0.95)'; ctx.font = '700 ' + Math.round(U*0.028) + 'px ' + FONT_KKOMI;
   ctx.fillText('— ' + (S.place || '우리 반') + ' · ' + (S.date || ''), W/2, by + bh*0.93);
   ctx.restore();
   drawHeart(ctx, bx + bw*0.10, by + bh*0.84, U*0.024, 'rgba(239,124,107,0.85)', -0.2, 0.4 + sigA*0.6);
@@ -3070,12 +3070,12 @@ function dyLetterbox(ctx, W, H, lt, dur, isPort, U){
   ctx.fillStyle = 'rgba(255,253,249,0.92)'; ctx.font = '500 ' + Math.round(U*(isPort ? 0.024 : 0.022)) + 'px ' + FONT_SANS;
   spaced(ctx, stamp.toUpperCase(), tx, baseY, U*0.007, align);
   ctx.fillStyle = '#fffdf9';
-  const tPx = fitFontSize(ctx, S.title || '일상', 500, U*(isPort ? (r45 ? 0.135 : 0.15) : 0.125), W*(isPort ? 0.82 : 0.62), FONT_SERIF);
+  const tPx = fitFontSize(ctx, S.title || '일상', 500, U*(isPort ? (r45 ? 0.135 : 0.15) : 0.125), W*(isPort ? 0.82 : 0.62), FONT_KKOMI);
   ctx.fillText(S.title || '일상', tx, baseY + tPx*1.05);
   ctx.shadowBlur = 0;
   ctx.fillStyle = 'rgba(255,253,249,0.75)';
   ctx.fillRect(align === 'center' ? W/2 - U*0.04 : tx, baseY + tPx*1.05 + U*0.035, U*0.08, Math.max(1, U*0.0018));
-  ctx.fillStyle = 'rgba(255,253,249,0.9)'; ctx.font = '400 ' + Math.round(U*(isPort ? (r45 ? 0.036 : 0.038) : 0.034)) + 'px ' + FONT_SERIF;
+  ctx.fillStyle = 'rgba(255,253,249,0.9)'; ctx.font = '400 ' + Math.round(U*(isPort ? (r45 ? 0.036 : 0.038) : 0.034)) + 'px ' + FONT_KKOMI;
   ctx.fillText(S.subtitle || '', tx, baseY + tPx*1.05 + U*0.095);
   ctx.restore();
 }
@@ -3384,7 +3384,7 @@ function dyEditorial(ctx, W, H, lt, dur, isPort, U){
   const capY = py + ph + U*(isPort ? 0.085 : 0.075);
   ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   ctx.fillStyle = DLY.sage; ctx.fillRect(mx, capY - U*0.036, U*0.028, Math.max(1.5, U*0.002));
-  ctx.fillStyle = DLY.slate; ctx.font = '500 ' + Math.round(U*(isPort ? 0.042 : 0.036)) + 'px ' + FONT_SERIF;
+  ctx.fillStyle = DLY.slate; ctx.font = '500 ' + Math.round(U*(isPort ? 0.042 : 0.036)) + 'px ' + FONT_KKOMI;
   ctx.fillText(fitTextLine(ctx, captionAt(1) || '', W - mx*2), mx, capY);
   ctx.fillStyle = '#5f6a6a'; ctx.font = '400 ' + Math.round(U*0.024) + 'px ' + FONT_SANS;
   ctx.fillText(fitTextLine(ctx, S.subtitle || '', W - mx*2), mx, capY + U*0.050);
@@ -3421,7 +3421,7 @@ function dyDiptych(ctx, W, H, lt, dur, isPort, U){
     spaced(ctx, s.time, s.x, s.y - U*0.028, U*0.005);
     ctx.textAlign = 'right'; ctx.fillStyle = DLY.sage; ctx.font = '600 ' + Math.round(U*0.020) + 'px ' + FONT_SANS;
     spaced(ctx, s.tag, s.x + pw, s.y - U*0.028, U*0.005, 'right');
-    ctx.textAlign = 'left'; ctx.fillStyle = '#3a4048'; ctx.font = '400 ' + Math.round(U*0.027) + 'px ' + FONT_SERIF;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#3a4048'; ctx.font = '400 ' + Math.round(U*0.027) + 'px ' + FONT_KKOMI;
     ctx.fillText(fitTextLine(ctx, captionAt(s.idx), pw), s.x, s.y + ph + U*0.044);
     ctx.restore();
   }
@@ -3453,9 +3453,9 @@ function dyTimeLog(ctx, W, H, lt, dur, isPort, U){
   spaced(ctx, "TODAY'S FRAME", mx, baseY - U*0.085, U*0.006);
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#fffdf9'; ctx.fillRect(mx, baseY - U*0.062, U*0.036, Math.max(1.5, U*0.0018));
-  fitFontSize(ctx, captionAt(4) || '', 400, U*(isPort ? 0.048 : 0.044), W - mx*2, FONT_SERIF);
+  fitFontSize(ctx, captionAt(4) || '', 400, U*(isPort ? 0.048 : 0.044), W - mx*2, FONT_KKOMI);
   ctx.fillStyle = '#fffdf9'; ctx.fillText(captionAt(4) || '', mx, baseY);
-  ctx.fillStyle = 'rgba(255,253,249,0.82)'; ctx.font = '400 ' + Math.round(U*0.026) + 'px ' + FONT_SERIF;
+  ctx.fillStyle = 'rgba(255,253,249,0.82)'; ctx.font = '400 ' + Math.round(U*0.026) + 'px ' + FONT_KKOMI;
   ctx.fillText(fitTextLine(ctx, (S.place || '') + '  —  ' + (S.date || ''), W - mx*2), mx, baseY + U*0.062);
   ctx.restore();
 }
@@ -3477,12 +3477,12 @@ function dyOutro(ctx, W, H, lt, dur, isPort, U){
   ctx.fillStyle = 'rgba(255,253,249,0.86)'; ctx.font = '600 ' + Math.round(U*(isPort ? 0.026 : 0.023)) + 'px ' + FONT_SANS;
   spaced(ctx, (S.label || 'DAILY ARCHIVE').toUpperCase(), W/2, cy - U*0.12, U*0.008, 'center');
   ctx.fillStyle = '#fffdf9';
-  const tPx = fitFontSize(ctx, S.closing || '오늘도 좋은 하루', 400, U*(isPort ? 0.085 : 0.075), W*0.84, FONT_SERIF);
+  const tPx = fitFontSize(ctx, S.closing || '오늘도 좋은 하루', 400, U*(isPort ? 0.085 : 0.075), W*0.84, FONT_KKOMI);
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = U*0.03;
   spaced(ctx, S.closing || '오늘도 좋은 하루', W/2, cy + tPx*0.2, U*0.012, 'center');
   ctx.shadowBlur = 0;
   ctx.fillStyle = 'rgba(255,253,249,0.8)'; ctx.fillRect(W/2 - U*0.035, cy + U*0.075, U*0.07, Math.max(1.5, U*0.0016));
-  ctx.fillStyle = 'rgba(255,253,249,0.85)'; ctx.font = '400 ' + Math.round(U*(isPort ? 0.03 : 0.026)) + 'px ' + FONT_SERIF;
+  ctx.fillStyle = 'rgba(255,253,249,0.85)'; ctx.font = '400 ' + Math.round(U*(isPort ? 0.03 : 0.026)) + 'px ' + FONT_KKOMI;
   ctx.fillText(fitTextLine(ctx, S.subtitle || '', W*0.8), W/2, cy + U*0.13);
   ctx.fillStyle = 'rgba(255,253,249,0.62)'; ctx.font = '500 ' + Math.round(U*0.021) + 'px ' + FONT_SANS;
   spaced(ctx, (S.date || ''), W/2, cy + U*0.185, U*0.005, 'center');
@@ -5997,7 +5997,7 @@ async function bootApp(){
   try {
     if (document.fonts && document.fonts.load){
       document.fonts.load('400 40px "KNPSKkomi-Regular00"', '졸업 우리 반 친구들 장릉혁에게').then(function(){
-        try { if (S.mode === 'grad' && !EXPORT_DATA){ paint(); queueThumbs(true); } } catch(e){}
+        try { if (!EXPORT_DATA){ paint(); queueThumbs(true); } } catch(e){}
       }).catch(function(){});
     }
   } catch(e){}
