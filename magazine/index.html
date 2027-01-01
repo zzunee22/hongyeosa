@@ -1284,7 +1284,7 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
     ctx.fillText(fitTextLine(ctx, S.subtitle || '', colW), colX, titleY - titlePx*0.305);
     ctx.fillStyle = PAL.amber; ctx.fillRect(colX, titleY - titlePx*0.19, U*0.09, Math.max(2, U*0.0035));
     const mPx = Math.round(U*0.025);
-    ctx.font = '500 ' + mPx + 'px ' + FONT_SANS; ctx.fillStyle = 'rgba(251,242,228,0.84)';
+    ctx.font = '500 ' + mPx + 'px ' + FONT_KKOMI; ctx.fillStyle = 'rgba(251,242,228,0.84)';
     ctx.fillText(fitTextLine(ctx, [S.place, S.date].filter(Boolean).join('  ·  '), colW), colX, titleY);
     ctx.textAlign = 'right';
     ctx.font = '600 ' + Math.round(U*0.020) + 'px ' + FONT_ENG;
@@ -1365,7 +1365,7 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
   for (let i = 0; i < subLines.length; i++){ ctx.fillText(subLines[i], padX, sy); sy += subPx * 1.32; }
   ctx.fillStyle = PAL.amber; ctx.fillRect(padX, sy - subPx*0.55, U*0.10, Math.max(2, U*0.004));
   const mPx = Math.round(U*(r45 ? 0.026 : 0.030));
-  ctx.font = '500 ' + mPx + 'px ' + FONT_SANS; ctx.fillStyle = 'rgba(251,242,228,0.84)';
+  ctx.font = '500 ' + mPx + 'px ' + FONT_KKOMI; ctx.fillStyle = 'rgba(251,242,228,0.84)';
   ctx.fillText(fitTextLine(ctx, [S.place, S.date].filter(Boolean).join('  ·  '), W - padX*2), padX, sy + mPx*1.22);
   ctx.restore();
 }
@@ -1494,7 +1494,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
   ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = U*0.02;
   ctx.fillText(fitTextLine(ctx, gradDisplayName(), W - padX*2 - U*0.18), padX, nameY);
   ctx.shadowBlur = 0;
-  ctx.font = '500 ' + schoolPx + 'px ' + FONT_SANS; ctx.fillStyle = 'rgba(255,236,208,0.88)';
+  ctx.font = '500 ' + schoolPx + 'px ' + FONT_KKOMI; ctx.fillStyle = 'rgba(255,236,208,0.88)';
   ctx.fillText(fitTextLine(ctx, gradSchoolName(), W - padX*2), padX, schoolY);
   ctx.textAlign = 'right';
   ctx.font = '600 ' + Math.round(U*0.022) + 'px ' + FONT_ENG; ctx.fillStyle = 'rgba(255,196,107,0.85)';
@@ -2558,7 +2558,7 @@ function gOutro(ctx, W, H, lt, dur, isPort, U){
   /* 크레딧: 만든 사람(수정 가능) + 잠금 Powered by */
   const cY = H * (isPort ? 0.940 : 0.900) + rise;
   ctx.fillStyle = 'rgba(255,248,236,0.94)';
-  ctx.font = '600 ' + Math.round(U*0.028) + 'px ' + FONT_SANS;
+  ctx.font = '600 ' + Math.round(U*0.028) + 'px ' + FONT_KKOMI;
   ctx.fillText(fitTextLine(ctx, creditMadeBy(), W*0.84), cxT, cY);
   ctx.fillStyle = 'rgba(255,196,108,0.95)';
   ctx.font = '600 ' + Math.round(U*0.022) + 'px ' + FONT_ENG;
@@ -2630,7 +2630,7 @@ function clCover(ctx, W, H, lt, dur, isPort, U){
     const x = W*0.075, maxW = W*0.40;
     drawBadge(ctx, x, H*0.235, badgeText, U*0.031, '#4d8ef7', '#ffffff', -2.5, U);
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-    const tPx = fitFontSize(ctx, S.title || '우리 반', 800, U*0.155, maxW, FONT_SANS);
+    const tPx = fitFontSize(ctx, S.title || '우리 반', 800, U*0.155, maxW, FONT_KKOMI);
     const lines = wrapText(ctx, S.title || '우리 반', maxW).slice(0, 2);
     let ty = H*0.235 + tPx*1.35;
     for (let i = 0; i < lines.length; i++){
@@ -2647,7 +2647,7 @@ function clCover(ctx, W, H, lt, dur, isPort, U){
     rr(ctx, x - U*0.008, ty - subPx*0.80, sw + U*0.016, subPx*1.02, subPx*0.2); ctx.fill();
     ctx.fillStyle = CLS.ink; ctx.fillText(sub, x, ty);
     ty += subPx*1.75;
-    ctx.fillStyle = CLS.muted; ctx.font = '600 ' + Math.round(U*0.028) + 'px ' + FONT_SANS;
+    ctx.fillStyle = CLS.muted; ctx.font = '600 ' + Math.round(U*0.028) + 'px ' + FONT_KKOMI;
     ctx.fillText(fitTextLine(ctx, [S.place, S.date].filter(Boolean).join('  ·  '), maxW), x, ty);
     ctx.restore();
     drawSparkle(ctx, W*0.075, H*0.12, U*0.032*(0.8 + 0.2*Math.sin(lt*2.1)), '#f5b841', 0.95);
@@ -2660,7 +2660,7 @@ function clCover(ctx, W, H, lt, dur, isPort, U){
     const badgeY = H*(r45 ? 0.095 : 0.135);
     drawBadge(ctx, x, badgeY, badgeText, U*(r45 ? 0.027 : 0.030), '#4d8ef7', '#ffffff', -2, U);
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-    const tPx = fitFontSize(ctx, S.title || '우리 반', 800, U*(r45 ? 0.15 : 0.165), maxW, FONT_SANS);
+    const tPx = fitFontSize(ctx, S.title || '우리 반', 800, U*(r45 ? 0.15 : 0.165), maxW, FONT_KKOMI);
     const lines = wrapText(ctx, S.title || '우리 반', maxW).slice(0, 2);
     let ty = badgeY + tPx*(r45 ? 1.15 : 1.25);
     for (let i = 0; i < lines.length; i++){
@@ -2677,7 +2677,7 @@ function clCover(ctx, W, H, lt, dur, isPort, U){
     rr(ctx, x - U*0.008, ty - subPx*0.80, sw + U*0.016, subPx*1.02, subPx*0.2); ctx.fill();
     ctx.fillStyle = CLS.ink; ctx.fillText(sub, x, ty);
     ty += subPx*(r45 ? 1.5 : 1.55);
-    ctx.fillStyle = CLS.muted; ctx.font = '600 ' + Math.round(U*0.028) + 'px ' + FONT_SANS;
+    ctx.fillStyle = CLS.muted; ctx.font = '600 ' + Math.round(U*0.028) + 'px ' + FONT_KKOMI;
     ctx.fillText(fitTextLine(ctx, [S.place, S.date].filter(Boolean).join('  ·  '), maxW), x, ty);
     ctx.restore();
     const pw = U*(r45 ? 0.60 : 0.78);
@@ -3028,7 +3028,7 @@ function clEnding(ctx, W, H, lt, dur, isPort, U){
   // credits on paper
   const creY = H * (isPort ? 0.845 : 0.865);
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = CLS.ink; ctx.font = '700 ' + Math.round(U*(isPort ? 0.034 : 0.030)) + 'px ' + FONT_SANS;
+  ctx.fillStyle = CLS.ink; ctx.font = '700 ' + Math.round(U*(isPort ? 0.034 : 0.030)) + 'px ' + FONT_KKOMI;
   ctx.fillText(fitTextLine(ctx, creditMadeBy(), W*0.84), W/2, creY);
   ctx.fillStyle = CLS.sky; ctx.font = '700 ' + Math.round(U*(isPort ? 0.026 : 0.023)) + 'px ' + FONT_ENG;
   drawPoweredBy(ctx, creY + U*(isPort ? 0.052 : 0.045), U, W/2, 'center');
@@ -3055,7 +3055,9 @@ function dyLetterbox(ctx, W, H, lt, dur, isPort, U){
 
   ctx.save(); ctx.fillStyle = 'rgba(255,253,249,0.62)'; ctx.font = '500 ' + Math.round(U*0.019) + 'px ' + FONT_SANS; ctx.textBaseline = 'middle';
   ctx.textAlign = 'left'; spaced(ctx, 'A DAY LOG', W*0.055, bar*0.52, U*0.005);
+  ctx.font = '500 ' + Math.round(U*0.019) + 'px ' + FONT_KKOMI;
   ctx.textAlign = 'right'; spaced(ctx, (S.place || '').toUpperCase(), W*0.945, bar*0.52, U*0.005, 'right');
+  ctx.font = '500 ' + Math.round(U*0.019) + 'px ' + FONT_SANS;
   ctx.textAlign = 'left'; ctx.fillText('FILM · 01', W*0.055, H - bar*0.5);
   ctx.textAlign = 'right'; ctx.fillText(S.date || '', W*0.945, H - bar*0.5);
   ctx.restore();
@@ -3386,7 +3388,7 @@ function dyEditorial(ctx, W, H, lt, dur, isPort, U){
   ctx.fillStyle = DLY.sage; ctx.fillRect(mx, capY - U*0.036, U*0.028, Math.max(1.5, U*0.002));
   ctx.fillStyle = DLY.slate; ctx.font = '500 ' + Math.round(U*(isPort ? 0.042 : 0.036)) + 'px ' + FONT_KKOMI;
   ctx.fillText(fitTextLine(ctx, captionAt(1) || '', W - mx*2), mx, capY);
-  ctx.fillStyle = '#5f6a6a'; ctx.font = '400 ' + Math.round(U*0.024) + 'px ' + FONT_SANS;
+  ctx.fillStyle = '#5f6a6a'; ctx.font = '400 ' + Math.round(U*0.024) + 'px ' + FONT_KKOMI;
   ctx.fillText(fitTextLine(ctx, S.subtitle || '', W - mx*2), mx, capY + U*0.050);
   ctx.textAlign = 'right'; ctx.fillStyle = DLY.muted; ctx.font = '500 ' + Math.round(U*0.021) + 'px ' + FONT_SANS;
   spaced(ctx, '02 / 06', W - mx, H*0.955, U*0.004, 'right');
@@ -3425,7 +3427,7 @@ function dyDiptych(ctx, W, H, lt, dur, isPort, U){
     ctx.fillText(fitTextLine(ctx, captionAt(s.idx), pw), s.x, s.y + ph + U*0.044);
     ctx.restore();
   }
-  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = DLY.muted; ctx.font = '500 ' + Math.round(U*0.020) + 'px ' + FONT_SANS; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = DLY.muted; ctx.font = '500 ' + Math.round(U*0.020) + 'px ' + FONT_KKOMI; ctx.textBaseline = 'middle';
   spaced(ctx, (S.date || '') + '   ·   ' + (S.place || ''), W/2, H*0.955, U*0.004, 'center');
   ctx.restore();
 }
@@ -3487,7 +3489,7 @@ function dyOutro(ctx, W, H, lt, dur, isPort, U){
   ctx.fillStyle = 'rgba(255,253,249,0.62)'; ctx.font = '500 ' + Math.round(U*0.021) + 'px ' + FONT_SANS;
   spaced(ctx, (S.date || ''), W/2, cy + U*0.185, U*0.005, 'center');
   const creY = H*(isPort ? 0.84 : 0.845);
-  ctx.fillStyle = 'rgba(255,253,249,0.95)'; ctx.font = '600 ' + Math.round(U*(isPort ? 0.03 : 0.026)) + 'px ' + FONT_SANS;
+  ctx.fillStyle = 'rgba(255,253,249,0.95)'; ctx.font = '600 ' + Math.round(U*(isPort ? 0.03 : 0.026)) + 'px ' + FONT_KKOMI;
   ctx.fillText(fitTextLine(ctx, creditMadeBy(), W*0.84), W/2, creY);
   ctx.fillStyle = 'rgba(255,253,249,0.78)'; ctx.font = '600 ' + Math.round(U*(isPort ? 0.023 : 0.02)) + 'px ' + FONT_ENG;
   drawPoweredBy(ctx, creY + U*(isPort ? 0.05 : 0.044), U, W/2, 'center');
