@@ -14,6 +14,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Gaegu:wght@400;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap">
+<style>
+@font-face {
+  font-family: 'KNPSKkomi-Regular00';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/KNPSKkomi-Regular00.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js" defer></script>
 <style>
 :root,body[data-mode="grad"]{
@@ -220,6 +229,8 @@ textarea.inp{resize:vertical;min-height:92px;font-family:var(--serif)}
 .foot b{color:var(--muted);font-size:13.5px}
 .foot .eng{font-family:var(--eng);letter-spacing:.08em;color:var(--accent);font-weight:600}
 .foot p{margin:4px 0 0;font-size:12px}
+.foot .font-credit{display:none;margin-top:2px;font-size:11px;color:var(--dim);letter-spacing:.02em}
+body[data-mode="grad"] .foot .font-credit{display:block}
 /* credit: made by (editable) + Powered by (locked) */
 .credit-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 15px;box-shadow:0 8px 26px var(--shadow);display:flex;flex-direction:column;gap:10px}
 .credit-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -442,6 +453,7 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
   <footer class="foot">
     <b id="footMadeBy">made by 홍쌤</b> · <span class="eng" id="footPoweredBy">Powered by HONG @zzunee22</span>
     <p>사진과 문구는 서버로 전송되지 않고 지금 쓰는 기기 안에서만 처리됩니다.</p>
+    <p class="font-credit" id="fontCredit">서체: 국립공원공단 국립공원 꼬미</p>
   </footer>
 </div>
 
@@ -624,6 +636,7 @@ const FONT_SANS  = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSy
 const FONT_SERIF = '"Noto Serif KR", "Nanum Myeongjo", Georgia, serif';
 const FONT_ENG   = '"Cormorant Garamond", Georgia, "Times New Roman", serif';
 const FONT_HAND  = '"Gaegu", "Nanum Pen Script", "Noto Serif KR", cursive';
+const FONT_KKOMI = '"KNPSKkomi-Regular00", "Noto Serif KR", Georgia, serif';
 
 const PAL = { bg:'#140f0b', amber:'#f4a638', amberL:'#ffc46b', cream:'#fbf2e4', taupe:'#b5a28c' };
 const CLS = { paper:'#faf5eb', paper2:'#f2ead9', ink:'#242a38', sky:'#4d8ef7', skyD:'#3f7de0', butter:'#f5b841', coral:'#ef7c6b', muted:'#6d7688', white:'#ffffff' };
@@ -1252,8 +1265,8 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
     ctx.save();
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     const titleY = H*0.955 - drift;
-    const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U*0.18, W*0.36, FONT_SERIF);
-    ctx.font = '700 ' + titlePx + 'px ' + FONT_SERIF;
+    const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U*0.18, W*0.36, FONT_KKOMI);
+    ctx.font = '700 ' + titlePx + 'px ' + FONT_KKOMI;
     const tw = ctx.measureText(S.title || '졸업').width;
     ctx.fillStyle = PAL.cream;
     ctx.shadowColor = 'rgba(255,170,70,0.42)'; ctx.shadowBlur = U*0.06; ctx.shadowOffsetY = U*0.006;
@@ -1266,7 +1279,7 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
     ctx.fillStyle = PAL.amberL;
     spaced(ctx, (S.label || '').toUpperCase(), colX, titleY - titlePx*0.72, U*0.006);
     const subPx = Math.round(U*0.043);
-    ctx.font = '500 ' + subPx + 'px ' + FONT_SERIF;
+    ctx.font = '500 ' + subPx + 'px ' + FONT_KKOMI;
     ctx.fillStyle = '#f6e7ce';
     ctx.fillText(fitTextLine(ctx, S.subtitle || '', colW), colX, titleY - titlePx*0.305);
     ctx.fillStyle = PAL.amber; ctx.fillRect(colX, titleY - titlePx*0.19, U*0.09, Math.max(2, U*0.0035));
@@ -1338,15 +1351,15 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
 
   ctx.save();
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U*(r45 ? 0.222 : 0.235), W - padX*2, FONT_SERIF);
+  const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U*(r45 ? 0.222 : 0.235), W - padX*2, FONT_KKOMI);
   const titleY = photoBot + H*(r45 ? 0.026 : 0.060) + titlePx - drift;
   ctx.fillStyle = PAL.cream;
   ctx.shadowColor = 'rgba(255,170,70,0.44)'; ctx.shadowBlur = U*0.06; ctx.shadowOffsetY = U*0.006;
-  ctx.font = '700 ' + titlePx + 'px ' + FONT_SERIF;
+  ctx.font = '700 ' + titlePx + 'px ' + FONT_KKOMI;
   ctx.fillText(S.title || '졸업', padX, titleY);
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   const subPx = Math.round(U*(r45 ? 0.042 : 0.046));
-  ctx.font = '500 ' + subPx + 'px ' + FONT_SERIF; ctx.fillStyle = '#f6e7ce';
+  ctx.font = '500 ' + subPx + 'px ' + FONT_KKOMI; ctx.fillStyle = '#f6e7ce';
   const subLines = wrapText(ctx, S.subtitle || '', W - padX*2).slice(0, 2);
   let sy = titleY + subPx * 1.95;
   for (let i = 0; i < subLines.length; i++){ ctx.fillText(subLines[i], padX, sy); sy += subPx * 1.32; }
@@ -1439,7 +1452,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
 
   /* 텍스트 블록 — 아래쪽 절반 */
   const padX = W * (isPort ? 0.082 : 0.075);
-  const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U * (isPort ? 0.29 : 0.205), W - padX*2, FONT_SERIF);
+  const titlePx = fitFontSize(ctx, S.title || '졸업', 700, U * (isPort ? 0.29 : 0.205), W - padX*2, FONT_KKOMI);
   const labelPx = Math.round(U * (isPort ? 0.026 : 0.024));
   const subPx = Math.round(U * (isPort ? 0.038 : 0.030));
   const namePx = Math.round(U * (isPort ? 0.048 : 0.038));
@@ -1458,7 +1471,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
   ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = U*0.02;
   spaced(ctx, (S.label || '').toUpperCase(), padX, labelY, U*0.007);
   /* HUGE 졸업 */
-  ctx.font = '700 ' + titlePx + 'px ' + FONT_SERIF;
+  ctx.font = '700 ' + titlePx + 'px ' + FONT_KKOMI;
   ctx.fillStyle = PAL.cream;
   ctx.shadowColor = 'rgba(255,176,84,0.70)'; ctx.shadowBlur = U*0.10; ctx.shadowOffsetY = U*0.012;
   ctx.fillText(S.title || '졸업', padX - titlePx*0.02, titleY);
@@ -1467,7 +1480,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
   ctx.fillText(S.title || '졸업', padX - titlePx*0.02, titleY);
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   /* 부제목 */
-  ctx.font = '500 ' + subPx + 'px ' + FONT_SERIF; ctx.fillStyle = 'rgba(255,244,226,0.94)';
+  ctx.font = '500 ' + subPx + 'px ' + FONT_KKOMI; ctx.fillStyle = 'rgba(255,244,226,0.94)';
   ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = U*0.02;
   ctx.fillText(fitTextLine(ctx, S.subtitle || '', W - padX*2), padX, subY);
   ctx.shadowBlur = 0;
@@ -1477,7 +1490,7 @@ function gTitle(ctx, W, H, lt, dur, isPort, U){
     ctx.fillRect(padX, subY + subPx * 0.36, U*0.085, Math.max(2, U*0.0034));
   }
   /* 졸업하는 사람 / 학교 */
-  ctx.font = '600 ' + namePx + 'px ' + FONT_SERIF; ctx.fillStyle = '#fff7e8';
+  ctx.font = '600 ' + namePx + 'px ' + FONT_KKOMI; ctx.fillStyle = '#fff7e8';
   ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = U*0.02;
   ctx.fillText(fitTextLine(ctx, gradDisplayName(), W - padX*2 - U*0.18), padX, nameY);
   ctx.shadowBlur = 0;
@@ -1784,7 +1797,7 @@ function gDarkroom(ctx, W, H, lt, dur, isPort, U){
     /* 인화지 아래 캡션 · 날짜 */
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(96,54,26,0.92)'; ctx.textAlign = 'center';
-    fitShrink(ctx, captionAt(idxA), 700, FONT_HAND, Math.max(10, Math.round(pw*0.076)), pw*0.70, Math.max(9, Math.round(pw*0.050)));
+    fitShrink(ctx, captionAt(idxA), 700, FONT_KKOMI, Math.max(10, Math.round(pw*0.076)), pw*0.70, Math.max(9, Math.round(pw*0.050)));
     ctx.fillText(fitTextLine(ctx, captionAt(idxA), pw*0.70), -pw*0.095, ph/2 - capH*0.50);
     ctx.font = '600 ' + Math.round(pw*0.040) + 'px ' + FONT_ENG; ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(178,110,50,0.9)';
@@ -2091,7 +2104,7 @@ function gCollage(ctx, W, H, lt, dur, isPort, U){
     ctx.fillStyle = 'rgba(255,170,90,0.06)'; ctx.fillRect(-fw/2 + pad, -fh/2 + pad, ph, ph);
     ctx.restore();
     ctx.fillStyle = '#463120'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    fitShrink(ctx, captionAt(f.i), 700, FONT_HAND, Math.max(10, Math.round(fw*0.074)), fw - pad*2.4, Math.max(8, Math.round(fw*0.048)));
+    fitShrink(ctx, captionAt(f.i), 700, FONT_KKOMI, Math.max(10, Math.round(fw*0.074)), fw - pad*2.4, Math.max(8, Math.round(fw*0.048)));
     ctx.fillText(fitTextLine(ctx, captionAt(f.i), fw - pad*2.4), 0, fh/2 - capH*0.50);
     ctx.restore();
     if (k === 0 || k === 5 || k === 2){
@@ -2240,7 +2253,7 @@ function gClothesline(ctx, W, H, lt, dur, isPort, U){
     ctx.fillStyle = 'rgba(255,160,70,0.07)'; ctx.fillRect(-pw/2 + pad, top + pad, ph, ph);
     ctx.restore();
     ctx.fillStyle = '#463120'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    fitShrink(ctx, captionAt(pIdx), 700, FONT_HAND, Math.max(10, Math.round(pw*0.082)), pw - pad*2.6, Math.max(9, Math.round(pw*0.052)));
+    fitShrink(ctx, captionAt(pIdx), 700, FONT_KKOMI, Math.max(10, Math.round(pw*0.082)), pw - pad*2.6, Math.max(9, Math.round(pw*0.052)));
     ctx.fillText(fitTextLine(ctx, captionAt(pIdx), pw - pad*2.6), 0, top + pad + ph + capH*0.5);
     drawClothespin(ctx, 0, -U*0.020, U);
     ctx.restore();
@@ -2277,7 +2290,7 @@ function drawMiniPolaroid(ctx, idx, x, y, w, rot, U){
   rr(ctx, -w/2, -h/2, w, h, w*0.015); ctx.fillStyle = '#fdf5e6'; ctx.fill(); ctx.restore();
   drawPhotoAt(ctx, idx, -w/2 + pad, -h/2 + pad, ph, ph, 1.04, 0.5, 0.5, w*0.006);
   ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  fitShrink(ctx, captionAt(idx), 500, FONT_SERIF, Math.max(10, Math.round(w*0.058)), w - pad*2.6, Math.max(8, Math.round(w*0.042)));
+  fitShrink(ctx, captionAt(idx), 500, FONT_KKOMI, Math.max(10, Math.round(w*0.058)), w - pad*2.6, Math.max(8, Math.round(w*0.042)));
   ctx.fillText(fitTextLine(ctx, captionAt(idx), w - pad*2.6), 0, h/2 - capH*0.5);
   ctx.restore();
   return h;
@@ -2345,7 +2358,7 @@ function gLetter(ctx, W, H, lt, dur, isPort, U){
   const areaTop = gY + gPx * 1.30;
   const areaBot = py + ph * (isPort ? 0.855 : 0.880);
   for (;;){
-    ctx.font = '400 ' + bodyPx + 'px ' + FONT_HAND;
+    ctx.font = '400 ' + bodyPx + 'px ' + FONT_KKOMI;
     lines = wrapText(ctx, S.letter || '', textW);
     step = bodyPx * 1.72;
     maxLines = Math.max(1, Math.floor((areaBot - areaTop) / step));
@@ -2371,14 +2384,14 @@ function gLetter(ctx, W, H, lt, dur, isPort, U){
     ctx.save();
     ctx.globalAlpha = ga;
     ctx.fillStyle = '#3c2818'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.font = '700 ' + gPx + 'px ' + FONT_HAND;
+    ctx.font = '700 ' + gPx + 'px ' + FONT_KKOMI;
     ctx.fillText(fitTextLine(ctx, gradGreeting(), textW), tx0, gY + (1 - ga) * U*0.010);
     ctx.restore();
   }
   /* 편지 본문 — 한 줄씩 손글씨 페이드 인 */
   ctx.save();
   ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.font = '400 ' + bodyPx + 'px ' + FONT_HAND;
+  ctx.font = '400 ' + bodyPx + 'px ' + FONT_KKOMI;
   for (let i = 0; i < lines.length; i++){
     const a = easeOut(CL((lt - 0.85 - i*0.40) / 0.55));
     if (a <= 0) continue;
@@ -2394,9 +2407,9 @@ function gLetter(ctx, W, H, lt, dur, isPort, U){
     ctx.save();
     ctx.globalAlpha = sigA;
     ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#5e3d22'; ctx.font = '700 ' + Math.round(U*(isPort ? 0.042 : 0.038)) + 'px ' + FONT_HAND;
+    ctx.fillStyle = '#5e3d22'; ctx.font = '700 ' + Math.round(U*(isPort ? 0.042 : 0.038)) + 'px ' + FONT_KKOMI;
     ctx.fillText(fitTextLine(ctx, gradSignature(), textW*0.72), px + pw - padX, py + ph*0.925);
-    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(120,84,48,0.72)'; ctx.font = '700 ' + Math.round(U*0.026) + 'px ' + FONT_HAND;
+    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(120,84,48,0.72)'; ctx.font = '700 ' + Math.round(U*0.026) + 'px ' + FONT_KKOMI;
     ctx.fillText(dateStamp(), tx0, py + ph*0.925);
     ctx.restore();
   }
@@ -2498,7 +2511,7 @@ function gOutro(ctx, W, H, lt, dur, isPort, U){
     ctx.restore();
     /* 폴라로이드 아래 손글씨 학교명 */
     ctx.fillStyle = '#5a3a20'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    fitShrink(ctx, gradSchoolName(), 700, FONT_HAND, Math.max(11, Math.round(w*0.088)), w*0.82, Math.max(10, Math.round(w*0.055)));
+    fitShrink(ctx, gradSchoolName(), 700, FONT_KKOMI, Math.max(11, Math.round(w*0.088)), w*0.82, Math.max(10, Math.round(w*0.055)));
     ctx.fillText(fitTextLine(ctx, gradSchoolName(), w*0.82), 0, totalH/2 - capH*0.52);
     ctx.restore();
   }
@@ -2521,9 +2534,9 @@ function gOutro(ctx, W, H, lt, dur, isPort, U){
   ctx.globalAlpha = ta;
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   /* HUGE 졸업을 축하해 */
-  const titlePx = fitFontSize(ctx, closing, 700, U * (isPort ? 0.125 : 0.115), titleMaxW, FONT_SERIF);
+  const titlePx = fitFontSize(ctx, closing, 700, U * (isPort ? 0.125 : 0.115), titleMaxW, FONT_KKOMI);
   const ty = H * (isPort ? 0.775 : 0.56) + rise;
-  ctx.font = '700 ' + titlePx + 'px ' + FONT_SERIF;
+  ctx.font = '700 ' + titlePx + 'px ' + FONT_KKOMI;
   ctx.fillStyle = PAL.cream;
   ctx.shadowColor = 'rgba(255,176,84,0.75)'; ctx.shadowBlur = U*0.10; ctx.shadowOffsetY = U*0.012;
   ctx.fillText(fitTextLine(ctx, closing, titleMaxW), cxT, ty);
@@ -2532,7 +2545,7 @@ function gOutro(ctx, W, H, lt, dur, isPort, U){
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   /* 이름 */
   const nameY = H * (isPort ? 0.848 : 0.675) + rise;
-  ctx.font = '600 ' + Math.round(U * (isPort ? 0.048 : 0.046)) + 'px ' + FONT_SERIF;
+  ctx.font = '600 ' + Math.round(U * (isPort ? 0.048 : 0.046)) + 'px ' + FONT_KKOMI;
   ctx.fillStyle = '#fff7e8';
   ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = U*0.02;
   ctx.fillText(fitTextLine(ctx, gradDisplayName(), titleMaxW), cxT, nameY);
@@ -5855,8 +5868,11 @@ function wireApp(){
    ============================================================ */
 async function fontsReady(){
   try {
+    if (document.fonts && document.fonts.load){
+      try { await Promise.race([document.fonts.load('400 40px "KNPSKkomi-Regular00"', '졸업 우리 반 친구들 장릉혁에게'), wait(3500)]); } catch(e){}
+    }
     if (document.fonts && document.fonts.ready){
-      await Promise.race([document.fonts.ready, wait(1600)]);
+      await Promise.race([document.fonts.ready, wait(1800)]);
     }
   } catch(e){}
 }
@@ -5978,6 +5994,13 @@ async function bootApp(){
   syncPlayUI();
   preloadBgm();
   window.__filmBooted = true;
+  try {
+    if (document.fonts && document.fonts.load){
+      document.fonts.load('400 40px "KNPSKkomi-Regular00"', '졸업 우리 반 친구들 장릉혁에게').then(function(){
+        try { if (S.mode === 'grad' && !EXPORT_DATA){ paint(); queueThumbs(true); } } catch(e){}
+      }).catch(function(){});
+    }
+  } catch(e){}
 }
 
 window.__filmDebug = {
