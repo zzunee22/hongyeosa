@@ -3709,6 +3709,8 @@ function applySamplePhotos(mode){
     return { id: 'sample_' + mode + '_' + i, caption: sp.cap, sample: true, src: sp.src };
   });
   S.sample = true;
+  /* 예시 구성이 바뀌면 3분할 사진 세로 위치도 그 예시에 맞는 기본값으로(일상: 들꽃 0.82 등) */
+  if (typeof tripFocusDefaultsForPhotos === 'function') S.triptychFocus = tripFocusDefaultsForPhotos();
 }
 
 async function loadSamples(mode){
@@ -5589,6 +5591,7 @@ async function loadSaved(){
   try { parsed = JSON.parse(raw); } catch(e){ return false; }
   if (!parsed || typeof parsed !== 'object') return false;
   S = Object.assign(defaultState(parsed.mode || 'grad'), parsed);
+  const savedTripFocus = Array.isArray(parsed.triptychFocus) ? parsed.triptychFocus.slice() : null;
   if (!MODES[S.mode]) S.mode = 'grad';
   if (!RATIOS[S.ratio]) S.ratio = '16:9';
   // 크레딧 마이그레이션: 예전 저장본이 두 줄 크레딧(credit 필드 또는 madeBy에 두 줄)을 담고 있으면 첫 줄(made by ...)만 추출한다.
@@ -5653,8 +5656,9 @@ async function loadSaved(){
       sampleSrcMigrated = true;
     }
   }
-  /* 3분할 벤토 상태: 예전 저장본에 없으면 사진에 맞는 기본 세로 초점(들꽃 0.82 등)으로 채운다. */
-  if (!Array.isArray(parsed.triptychFocus)) S.triptychFocus = tripFocusDefaultsForPhotos();
+  /* 3분할 벤토 상태: 예전 저장본에 없으면 사진에 맞는 기본 세로 초점(들꽃 0.82 등)으로 채운다.
+     저장본에 사용자가 고른 초점이 있으면 예시 재구성이 방금 넣은 기본값보다 우선한다. */
+  S.triptychFocus = savedTripFocus ? savedTripFocus : tripFocusDefaultsForPhotos();
   sanitizeTriptych();
   if (S.audioKey){
     const ab = await kvGet('aud:' + S.audioKey);
