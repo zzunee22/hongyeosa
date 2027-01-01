@@ -294,7 +294,7 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
       </div>
       <div class="cast-name" id="castNameWrap" hidden>
         <label for="fPerson" class="lab">졸업하는 사람</label>
-        <input type="text" id="fPerson" class="inp cast-inp" maxlength="16" value="김하늘" placeholder="졸업하는 사람 이름" autocomplete="off" spellcheck="false">
+        <input type="text" id="fPerson" class="inp cast-inp" maxlength="16" value="장릉혁" placeholder="졸업하는 사람 이름" autocomplete="off" spellcheck="false">
       </div>
     </div>
     <div class="ctrl-row">
@@ -503,10 +503,18 @@ const PPTX_CDN = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bun
    캔버스·푸터·단독 HTML 뷰어·PPT 노트/슬라이드·MP4 프레임 모두 이 상수로만 그린다. */
 const LOCKED_POWERED_BY = 'Powered by HONG @zzunee22';
 const DEFAULT_MADE_BY = 'made by 홍쌤';
-/* 기본 학교 예시: 예전 기본값(한빛고등학교/창원경일여자고등학교)만 새 기본값으로 자동 이전하고,
+/* 기본 학교 예시: 예전 기본값(한빛고등학교/창원경일여자고등학교/행복고등학교)만 새 기본값으로 자동 이전하고,
    사용자가 직접 입력한 학교명은 그대로 둔다. */
-const DEFAULT_SCHOOL_PLACE = '행복고등학교 3학년';
-const LEGACY_SCHOOL_PLACES = ['한빛고등학교 3학년', '창원경일여자고등학교 3학년'];
+const DEFAULT_SCHOOL_PLACE = '축옥고등학교 3학년';
+const LEGACY_SCHOOL_PLACES = ['한빛고등학교 3학년', '창원경일여자고등학교 3학년', '행복고등학교 3학년', '한빛고등학교', '창원경일여자고등학교', '행복고등학교'];
+/* 기본 졸업생 이름 예시: 예전 기본값(김하늘)만 새 기본값으로 자동 이전하고,
+   사용자가 직접 입력한 이름은 그대로 둔다. */
+const DEFAULT_PERSON_NAME = '장릉혁';
+const LEGACY_PERSON_NAMES = ['김하늘'];
+function migrateLegacyPerson(name){
+  const v = String(name == null ? '' : name).trim();
+  return LEGACY_PERSON_NAMES.indexOf(v) >= 0 ? DEFAULT_PERSON_NAME : name;
+}
 /* 졸업 필름 표지·타이틀 사진: 새 클래식 카메라+학사모 표지와 노을 실루엣.
    예전 사진(grad-5·grad-cover-camera·grad-1)을 쓰던 저장본은 자동 이전한다. */
 const GRAD_COVER_SRC = 'assets/grad-cover-camcap.jpg';
@@ -666,7 +674,7 @@ function defaultState(mode){
     letter: mp.letter, closing: mp.closing, fileName: mp.fileName,
     h1v: mp.h1v, h1l: mp.h1l, h2v: mp.h2v, h2l: mp.h2l, h3v: mp.h3v, h3l: mp.h3l,
     music: mp.music, vol: 65, audioKey: '', audioName: '',
-    gradCast: 'class', person: '김하늘',
+    gradCast: 'class', person: DEFAULT_PERSON_NAME,
     triptychLayout: 'top2', triptychSplit: 44, triptychFocus: [0.62, 0.82, 0.50],
     madeBy: DEFAULT_MADE_BY,
     sample: true, photos: []
@@ -1158,12 +1166,12 @@ function drawFilmCorners(ctx, W, H, U, inset, len){
 function gradIsPerson(){ return !!(S && S.gradCast === 'person'); }
 function gradPersonName(){
   const v = String((S && S.person) || '').replace(/\s+/g, ' ').trim();
-  return v || '김하늘';
+  return v || DEFAULT_PERSON_NAME;
 }
 function gradSchoolName(){
   const p = String((S && S.place) || '').trim();
   const short = p.replace(/\s*3\s*학년\s*$/, '').trim();
-  return short || p || '행복고등학교';
+  return short || p || '축옥고등학교';
 }
 function gradDisplayName(){ return gradIsPerson() ? gradPersonName() : '우리 반 친구들'; }
 function gradGreeting(){ return gradIsPerson() ? (gradPersonName() + '에게') : '우리 반 친구들에게'; }
@@ -4275,7 +4283,7 @@ function renderCastUi(){
   const wrap = $('castNameWrap');
   if (wrap) wrap.hidden = !isPerson;
   const fp = $('fPerson');
-  if (fp && document.activeElement !== fp) fp.value = (S.person || '김하늘');
+  if (fp && document.activeElement !== fp) fp.value = (S.person || DEFAULT_PERSON_NAME);
 }
 
 function applyRatioClasses(){
@@ -5394,7 +5402,7 @@ function wireApp(){
       const c = b.getAttribute('data-cast') === 'person' ? 'person' : 'class';
       if (S.gradCast === c) return;
       S.gradCast = c;
-      if (c === 'person' && !String(S.person || '').trim()) S.person = '김하늘';
+      if (c === 'person' && !String(S.person || '').trim()) S.person = DEFAULT_PERSON_NAME;
       persist(); renderCastUi(); paint(); queueThumbs();
       toast(c === 'person' ? '한 명씩 졸업 필름 — 졸업하는 사람 이름을 넣어 주세요.' : '반 전체 졸업 필름 — 우리 반 친구들의 졸업이에요.');
     });
@@ -5406,7 +5414,7 @@ function wireApp(){
       persist(); paint(); queueThumbs();
     });
     fPerson.addEventListener('change', function(){
-      if (!String(S.person || '').trim()) S.person = fPerson.value = '김하늘';
+      if (!String(S.person || '').trim()) S.person = fPerson.value = DEFAULT_PERSON_NAME;
       persist(); paint(); queueThumbs();
     });
     fPerson.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); fPerson.blur(); } });
@@ -5598,10 +5606,13 @@ async function loadSaved(){
   const legacyCredit = (typeof parsed.credit === 'string' && parsed.credit) ? parsed.credit : (typeof parsed.madeBy === 'string' ? parsed.madeBy : '');
   S.madeBy = sanitizeMadeBy(legacyCredit);
   delete S.credit; delete S.poweredBy;
-  // 예전 기본 학교 예시는 새 기본값(행복고등학교 3학년)으로 자동 이전
+  // 예전 기본 학교 예시·이름은 새 기본값(축옥고등학교 3학년·장릉혁)으로 자동 이전
   const prevPlace = S.place;
   S.place = migrateLegacyPlace(S.place);
   const placeMigrated = (S.place !== prevPlace);
+  const prevPerson = S.person;
+  S.person = migrateLegacyPerson(S.person);
+  const personMigrated = (S.person !== prevPerson);
   /* 음악 마이그레이션: 예전 신스 곡(chime/strings)은 새 오리지널 MP3(youth)로 잇는다. */
   if (S.music === 'chime' || S.music === 'strings') S.music = 'youth';
   if (S.music !== 'custom' && !BGM_LIB[S.music] && S.music !== 'none') S.music = MODES[S.mode].music;
@@ -5664,8 +5675,8 @@ async function loadSaved(){
     const ab = await kvGet('aud:' + S.audioKey);
     if (ab){ audioBlobMap.set(S.audioKey, ab); savedImg[S.audioKey] = true; }
   }
-  // 이전된 기본 학교명·음악·예시 구성을 저장본에도 반영(다음 로드부터는 바로 새 기본값)
-  if (placeMigrated || sampleRebuilt || sampleSrcMigrated){ try { await kvPut('state', JSON.stringify(serializeState())); } catch(e){} }
+  // 이전된 기본 학교명·이름·음악·예시 구성을 저장본에도 반영(다음 로드부터는 바로 새 기본값)
+  if (placeMigrated || personMigrated || sampleRebuilt || sampleSrcMigrated){ try { await kvPut('state', JSON.stringify(serializeState())); } catch(e){} }
   return true;
 }
 
