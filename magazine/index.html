@@ -630,7 +630,13 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
       kicker: 'ISSUE NO. 01  ·  GRADUATION EDITION',
       fileName: '졸업매거진_2027',
       theme: 'midnight',
-      music: 'piano'
+      music: 'piano',
+      samples: [
+        { src: 'assets/twilight.jpg', caption: '황혼빛으로 물든 마지막 계절' },
+        { src: 'assets/tower.jpg',    caption: '벚꽃 사이로 올려다본 하늘' },
+        { src: 'assets/fountain.jpg', caption: '반짝이던 밤의 기억들' },
+        { src: 'assets/flowers.jpg',  caption: '눈부시게 피어난 다음 장' }
+      ]
     },
     class: {
       label: '학급 영상',
@@ -647,7 +653,13 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
       kicker: 'CLASS ARCHIVE  ·  SPECIAL EDITION',
       fileName: '학급영상_2027',
       theme: 'polaroid',
-      music: 'chime'
+      music: 'chime',
+      samples: [
+        { src: 'assets/tower.jpg',   caption: '함께 올려다본 봄날의 하늘' },
+        { src: 'assets/clouds.jpg',  caption: '구름처럼 흘러간 오후' },
+        { src: 'assets/blossom.jpg', caption: '웃음이 만개했던 그 계절' },
+        { src: 'assets/skyline.jpg', caption: '넓은 세상을 향한 시선' }
+      ]
     },
     daily: {
       label: '일상 영상',
@@ -664,7 +676,13 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
       kicker: 'EVERYDAY ISSUE  ·  PHOTO NOTE',
       fileName: '일상영상_2027',
       theme: 'ivory',
-      music: 'strings'
+      music: 'strings',
+      samples: [
+        { src: 'assets/clouds.jpg',   caption: '구름이 예뻐서 멈춰 선 오후' },
+        { src: 'assets/flowers.jpg',  caption: '햇살이 쏟아지던 산책길' },
+        { src: 'assets/blossom.jpg',  caption: '스쳐 가는 계절의 조각' },
+        { src: 'assets/twilight.jpg', caption: '오늘 하루를 닫는 노을빛' }
+      ]
     }
   };
 
@@ -823,23 +841,36 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
     return c;
   }
 
-  async function ensureSamplePhotos() {
-    if (S.photos.length > 0) return;
-    S.sample = true;
-    const captions = [
-      '우리가 처음 만났던 봄날',
-      '가장 많이 웃었던 여름 오후',
-      '차분히 여물어 간 가을의 기록',
-      '새 출발을 앞둔 마지막 겨울'
-    ];
-    for (let i = 0; i < 4; i++) {
-      const c = makeSampleCanvas(i);
-      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
-      const id = 'sample_' + i;
+  async function loadAssetImage(src) {
+    try {
+      const res = await fetch(src);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
       const img = await decodeBlob(blob);
       const url = URL.createObjectURL(blob);
-      media.set(id, { img, blob, url, thumbUrl: url, w: c.width, h: c.height });
-      S.photos.push({ id, caption: captions[i], rot: 0, sample: true });
+      return { img, blob, url, thumbUrl: url, w: img.width, h: img.height };
+    } catch { return null; }
+  }
+
+  async function ensureSamplePhotos(forceModeReload = false) {
+    if (!forceModeReload && S.photos.length > 0 && !S.sample) return;
+    if (!forceModeReload && S.photos.length > 0) return;
+    S.sample = true;
+    S.photos = [];
+    const mp = MODE_PRESETS[S.mode] || MODE_PRESETS.grad;
+    const list = mp.samples || [];
+    for (let i = 0; i < list.length; i++) {
+      const id = `sample_${S.mode}_${i}`;
+      let entry = media.get(id) || await loadAssetImage(list[i].src);
+      if (!entry) {
+        const c = makeSampleCanvas(i);
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+        const img = await decodeBlob(blob);
+        const url = URL.createObjectURL(blob);
+        entry = { img, blob, url, thumbUrl: url, w: c.width, h: c.height };
+      }
+      media.set(id, entry);
+      S.photos.push({ id, caption: list[i].caption, rot: 0, sample: true, src: list[i].src });
     }
   }
 
@@ -991,10 +1022,20 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
     ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
 
+    // Atmospheric blurred real-photo backdrop across cinematic chapters
+    const bgPhoto = S.photos[(ch.kind === 'photo' ? ch.index : (idx % Math.max(1, S.photos.length)))] || S.photos[0];
+    if (bgPhoto && media.get(bgPhoto.id)?.img) {
+      ctx.save();
+      ctx.globalAlpha = th.dark ? 0.28 : 0.16;
+      ctx.filter = 'blur(26px) saturate(1.15)';
+      drawCoverPhoto(ctx, bgPhoto, -40, -40, W + 80, H + 80, 1.08, 0, 0, 'clean');
+      ctx.restore();
+    }
+
     // Subtle paper vignette
     const vg = ctx.createRadialGradient(W * 0.5, H * 0.48, u * 0.15, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
     vg.addColorStop(0, 'rgba(255,255,255,0)');
-    vg.addColorStop(1, th.dark ? 'rgba(0,0,0,0.34)' : 'rgba(130,115,92,0.09)');
+    vg.addColorStop(1, th.dark ? 'rgba(8,10,16,0.58)' : 'rgba(130,115,92,0.14)');
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, W, H);
 
@@ -1713,7 +1754,7 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
     b.onclick = () => { stop(); S.ratio = b.dataset.ratio; persist(); renderUI(); };
   });
   document.querySelectorAll('.mode-btn').forEach(b => {
-    b.onclick = () => {
+    b.onclick = async () => {
       const m = b.dataset.mode;
       const mp = MODE_PRESETS[m];
       if (!mp) return;
@@ -1727,8 +1768,9 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
       S.letter = mp.letter; S.endTitle = mp.endTitle;
       S.fileName = mp.fileName; S.theme = mp.theme;
       if (S.music !== 'custom') S.music = mp.music;
+      if (S.sample) { await ensureSamplePhotos(true); }
       persist(); renderUI(); seekTo(0);
-      toast(`${mp.label} 모드로 바꿨어요! (넣은 사진은 그대로 유지돼요)`);
+      toast(`${mp.label} 모드로 바꿨어요! (${S.sample ? '분위기 예시 사진도 함께 변경' : '넣은 사진은 그대로 유지돼요'})`);
     };
   });
   ['photoInput', 'photoInput2', 'photoInput3'].forEach(id => {
@@ -1880,16 +1922,24 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
         S.photos = kept;
       }
     } catch {}
-    await ensureSamplePhotos();
+    if (S.sample && (!S.photos.length || S.photos.some(p => p.sample && !p.src))) {
+      await ensureSamplePhotos(true);
+    } else {
+      await ensureSamplePhotos();
+    }
     for (let i = 0; i < S.photos.length; i++) {
       const p = S.photos[i];
       if (p.sample && !media.has(p.id)) {
-        const idx = +(p.id.split('_')[1] || i);
-        const c = makeSampleCanvas(idx);
-        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
-        const img = await decodeBlob(blob);
-        const url = URL.createObjectURL(blob);
-        media.set(p.id, { img, blob, url, thumbUrl: url, w: c.width, h: c.height });
+        let entry = p.src ? await loadAssetImage(p.src) : null;
+        if (!entry) {
+          const idx = +(p.id.split('_').pop() || i);
+          const c = makeSampleCanvas(idx);
+          const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+          const img = await decodeBlob(blob);
+          const url = URL.createObjectURL(blob);
+          entry = { img, blob, url, thumbUrl: url, w: c.width, h: c.height };
+        }
+        media.set(p.id, entry);
       }
     }
     try { await document.fonts?.ready; } catch {}
