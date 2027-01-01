@@ -1438,7 +1438,7 @@ function gLetter(ctx, W, H, lt, dur, isPort, U){
   if (!isPort){
     textX = cx + cw*0.415; textW = cw*0.54; textTop = cy + ch*0.235; textBottom = cy + ch*0.86;
   } else {
-    textX = cx + cw*0.085; textW = cw*0.83; textTop = cy + ch*(r45 ? 0.385 : 0.31); textBottom = cy + ch*(r45 ? 0.87 : 0.86);
+    textX = cx + cw*0.085; textW = cw*0.83; textTop = cy + ch*(r45 ? 0.42 : 0.31); textBottom = cy + ch*(r45 ? 0.87 : 0.86);
   }
 
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -1495,8 +1495,8 @@ function gLetter(ctx, W, H, lt, dur, isPort, U){
     ctx.fillStyle = 'rgba(250,238,214,0.66)'; ctx.fillRect(-photoW*0.15, -photoW*0.035, photoW*0.30, photoW*0.07);
     ctx.restore();
   } else {
-    const photoW = U*(r45 ? 0.225 : 0.27);
-    const px = cx + cw - photoW - cw*(r45 ? 0.06 : 0.055), py = cy + ch*(r45 ? 0.13 : 0.145);
+    const photoW = U*(r45 ? 0.20 : 0.27);
+    const px = cx + cw - photoW - cw*(r45 ? 0.06 : 0.055), py = cy + ch*(r45 ? 0.115 : 0.145);
     drawMiniPolaroid(ctx, 1, px, py, photoW, 5*Math.PI/180, U);
     ctx.save();
     ctx.translate(px + photoW*0.52, py + photoW*0.03); ctx.rotate(6*Math.PI/180);
