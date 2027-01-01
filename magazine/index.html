@@ -168,6 +168,14 @@ textarea.inp{resize:vertical;min-height:92px;font-family:var(--serif)}
 .foot b{color:var(--muted);font-size:13.5px}
 .foot .eng{font-family:var(--eng);letter-spacing:.08em;color:var(--accent);font-weight:600}
 .foot p{margin:4px 0 0;font-size:12px}
+/* credit: made by (editable) + Powered by (locked) */
+.credit-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 15px;box-shadow:0 8px 26px var(--shadow);display:flex;flex-direction:column;gap:10px}
+.credit-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.credit-head small{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:700;font-family:var(--eng)}
+.credit-head h2{margin:2px 0 0;font:700 19px/1.2 var(--serif);color:var(--ink)}
+.credit-lock{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 11px;border:1px dashed var(--line2);border-radius:11px;background:var(--surface2)}
+.lock-badge{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--input);color:var(--accent);font:600 13.5px/1.2 var(--eng);letter-spacing:.06em;user-select:none;-webkit-user-select:none;cursor:not-allowed;white-space:nowrap}
+.lock-note{font-size:12px;color:var(--dim)}
 
 /* toast */
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:400;max-width:min(92vw,480px);padding:11px 18px;border-radius:999px;background:var(--surface);border:1px solid var(--accent);color:var(--ink);font-size:13.5px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.5);text-align:center}
@@ -279,6 +287,18 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
   <section class="panel">
     <div id="sceneEditor" class="scene-editor"></div>
 
+    <div class="credit-card" id="creditCard" aria-label="크레딧">
+      <div class="credit-head"><h2>크레딧</h2></div>
+      <div class="field">
+        <label for="fMadeBy" class="lab">만든 사람 (수정 가능)</label>
+        <input id="fMadeBy" type="text" maxlength="40" class="inp" placeholder="made by 홍쌤" value="made by 홍쌤" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="credit-lock">
+        <span class="lock-badge" id="lockedPoweredBy" role="note" aria-readonly="true">🔒 Powered by HONG @zzunee22</span>
+        <span class="lock-note">고정 출처 문구는 수정할 수 없습니다</span>
+      </div>
+    </div>
+
     <details class="fold" id="foldMusic">
       <summary><span>🎵 배경 음악</span><em id="musicSummary">펠트 피아노</em></summary>
       <div class="fold-body">
@@ -322,7 +342,7 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
   </section>
 
   <footer class="foot">
-    <b>made by 홍쌤</b> · <span class="eng">Powered by HONG @zzunee22</span>
+    <b id="footMadeBy">made by 홍쌤</b> · <span class="eng" id="footPoweredBy">Powered by HONG @zzunee22</span>
     <p>사진과 문구는 서버로 전송되지 않고 지금 쓰는 기기 안에서만 처리됩니다.</p>
   </footer>
 </div>
@@ -389,7 +409,7 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
     <input id="vScrub" type="range" min="0" max="51" step="0.01" value="0" aria-label="재생 위치">
     <span id="vTime" class="timecode">0:00 / 0:51</span>
   </div>
-  <div class="v-foot">made by 홍쌤 · <span class="eng">Powered by HONG @zzunee22</span></div>
+  <div class="v-foot"><span id="vFootMadeBy">made by 홍쌤</span> · <span class="eng" id="vFootPoweredBy">Powered by HONG @zzunee22</span></div>
 </div>
 
 <div id="toast" role="status" hidden></div>
@@ -413,6 +433,23 @@ const SR = 44100;
 const RATIOS = { '16:9': [16, 9], '4:5': [4, 5], '9:16': [9, 16] };
 const PPTX_CDN = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
 
+/* 크레딧 정책: made by 한 줄만 수정 가능, 출처 문구(Powered by)는 코드에 영구 고정.
+   캔버스·푸터·단독 HTML 뷰어·PPT 노트/슬라이드·MP4 프레임 모두 이 상수로만 그린다. */
+const LOCKED_POWERED_BY = 'Powered by HONG @zzunee22';
+const DEFAULT_MADE_BY = 'made by 홍쌤';
+function sanitizeMadeBy(raw){
+  let v = String(raw == null ? '' : raw).split(/\r?\n/)[0];
+  v = v.replace(/Powered\s*by\s*HONG\s*@?\s*zzunee22/ig, '');
+  v = v.replace(/[\s·|｜:：\-–—]+$/g, '').trim();
+  if (!v) return DEFAULT_MADE_BY;
+  return v.slice(0, 40);
+}
+function creditMadeBy(){
+  let cur = DEFAULT_MADE_BY;
+  try { if (S && S.madeBy != null) cur = S.madeBy; } catch(e){}
+  return sanitizeMadeBy(cur);
+}
+
 const FONT_SANS  = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const FONT_SERIF = '"Noto Serif KR", "Nanum Myeongjo", Georgia, serif';
 const FONT_ENG   = '"Cormorant Garamond", Georgia, "Times New Roman", serif';
@@ -425,7 +462,7 @@ const DLY = { alabaster:'#f6f3ee', slate:'#1f242c', sage:'#6f8578', white:'#fffd
 const MODES = {
   grad: {
     tab: '🎓 졸업 필름', brand: '졸업 필름', fileName: '졸업필름_2027', themeColor: '#140f0b', music: 'piano',
-    title: '졸업', subtitle: '우리의 가장 눈부신 계절', label: 'CLASS OF 2027', place: '한빛고등학교 3학년', date: '2027. 01. 01', closing: '졸업을 축하해',
+    title: '졸업', subtitle: '우리의 가장 눈부신 계절', label: 'CLASS OF 2027', place: '창원경일여자고등학교 3학년', date: '2027. 01. 01', closing: '졸업을 축하해',
     letter: '서툴렀기에 더 빛났고, 함께였기에 아름다웠던 날들.\n교복 주머니 속 작은 메모처럼,\n우리가 함께 웃고 고민한 모든 계절이\n오래도록 따뜻한 문장으로 남기를 바랍니다.\n\n새로운 첫 페이지를 진심으로 축하해.',
     h1v: '365', h1l: '함께한 날', h2v: '24', h2l: '남긴 순간', h3v: '∞', h3l: '앞으로의 꿈',
     samples: [
@@ -476,6 +513,7 @@ function defaultState(mode){
     letter: mp.letter, closing: mp.closing, fileName: mp.fileName,
     h1v: mp.h1v, h1l: mp.h1l, h2v: mp.h2v, h2l: mp.h2l, h3v: mp.h3v, h3l: mp.h3l,
     music: mp.music, vol: 65, audioKey: '', audioName: '',
+    madeBy: DEFAULT_MADE_BY,
     sample: true, photos: []
   };
 }
@@ -965,7 +1003,7 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
   ctx.fillStyle = PAL.amber; ctx.fillRect(padX, sy - subPx*0.52, U*0.10, Math.max(2, U*0.004));
   const mPx = Math.round(U * (isPort ? 0.030 : 0.027));
   ctx.font = '500 ' + mPx + 'px ' + FONT_SANS; ctx.fillStyle = 'rgba(251,242,228,0.82)';
-  ctx.fillText([S.place, S.date].filter(Boolean).join('  ·  '), padX, sy + mPx*1.25);
+  ctx.fillText(fitTextLine(ctx, [S.place, S.date].filter(Boolean).join('  ·  '), W - padX*2), padX, sy + mPx*1.25);
   ctx.restore();
 }
 
@@ -1537,10 +1575,10 @@ function gOutro(ctx, W, H, lt, dur, isPort, U){
   const cY = H*0.84;
   ctx.fillStyle = 'rgba(251,242,228,0.92)';
   ctx.font = '600 ' + Math.round(U*(isPort ? 0.032 : 0.028)) + 'px ' + FONT_SANS;
-  ctx.fillText('made by 홍쌤', W/2, cY);
+  ctx.fillText(fitTextLine(ctx, creditMadeBy(), W*0.84), W/2, cY);
   ctx.fillStyle = 'rgba(244,166,56,0.92)';
   ctx.font = '600 ' + Math.round(U*(isPort ? 0.024 : 0.021)) + 'px ' + FONT_ENG;
-  spaced(ctx, 'Powered by HONG @zzunee22', W/2, cY + U*(isPort ? 0.055 : 0.048), U*0.004, 'center');
+  spaced(ctx, LOCKED_POWERED_BY, W/2, cY + U*(isPort ? 0.055 : 0.048), U*0.004, 'center');
   ctx.restore();
 }
 
@@ -2006,9 +2044,9 @@ function clEnding(ctx, W, H, lt, dur, isPort, U){
   const creY = H * (isPort ? 0.845 : 0.865);
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = CLS.ink; ctx.font = '700 ' + Math.round(U*(isPort ? 0.034 : 0.030)) + 'px ' + FONT_SANS;
-  ctx.fillText('made by 홍쌤', W/2, creY);
+  ctx.fillText(fitTextLine(ctx, creditMadeBy(), W*0.84), W/2, creY);
   ctx.fillStyle = CLS.sky; ctx.font = '700 ' + Math.round(U*(isPort ? 0.026 : 0.023)) + 'px ' + FONT_ENG;
-  spaced(ctx, 'Powered by HONG @zzunee22', W/2, creY + U*(isPort ? 0.052 : 0.045), U*0.004, 'center');
+  spaced(ctx, LOCKED_POWERED_BY, W/2, creY + U*(isPort ? 0.052 : 0.045), U*0.004, 'center');
   ctx.restore();
 
   drawWashi(ctx, W*0.045, H*0.04, W*0.24, U*0.06, -42*Math.PI/180, '#4d8ef7', 'stripe', 0.85);
@@ -2252,9 +2290,9 @@ function dyOutro(ctx, W, H, lt, dur, isPort, U){
   spaced(ctx, (S.date || ''), W/2, cy + U*0.185, U*0.005, 'center');
   const creY = H*(isPort ? 0.84 : 0.845);
   ctx.fillStyle = 'rgba(255,253,249,0.95)'; ctx.font = '600 ' + Math.round(U*(isPort ? 0.03 : 0.026)) + 'px ' + FONT_SANS;
-  ctx.fillText('made by 홍쌤', W/2, creY);
+  ctx.fillText(fitTextLine(ctx, creditMadeBy(), W*0.84), W/2, creY);
   ctx.fillStyle = 'rgba(255,253,249,0.78)'; ctx.font = '600 ' + Math.round(U*(isPort ? 0.023 : 0.02)) + 'px ' + FONT_ENG;
-  spaced(ctx, 'Powered by HONG @zzunee22', W/2, creY + U*(isPort ? 0.05 : 0.044), U*0.004, 'center');
+  spaced(ctx, LOCKED_POWERED_BY, W/2, creY + U*(isPort ? 0.05 : 0.044), U*0.004, 'center');
   ctx.restore();
 }
 
@@ -2422,9 +2460,12 @@ function kvKeys(){
 }
 
 function serializeState(){
-  return Object.assign({}, S, {
+  const out = Object.assign({}, S, {
+    madeBy: creditMadeBy(),
     photos: S.photos.map(function(p){ return { id:p.id, caption:p.caption || '', sample:!!p.sample, src:p.src || '' }; })
   });
+  delete out.credit; delete out.poweredBy;
+  return out;
 }
 
 function persist(){
@@ -2767,6 +2808,17 @@ function seekTo(t){
 /* ============================================================
    UI 렌더
    ============================================================ */
+function renderCreditUi(){
+  const made = creditMadeBy();
+  const fm = $('fMadeBy');
+  if (fm && document.activeElement !== fm) fm.value = sanitizeMadeBy(S && S.madeBy);
+  const f1 = $('footMadeBy'); if (f1) f1.textContent = made;
+  const v1 = $('vFootMadeBy'); if (v1) v1.textContent = made;
+  const f2 = $('footPoweredBy'); if (f2) f2.textContent = LOCKED_POWERED_BY;
+  const v2 = $('vFootPoweredBy'); if (v2) v2.textContent = LOCKED_POWERED_BY;
+  const badge = $('lockedPoweredBy'); if (badge) badge.textContent = '🔒 ' + LOCKED_POWERED_BY;
+}
+
 function applyTheme(){
   document.body.setAttribute('data-mode', S.mode);
   const mp = MODES[S.mode] || MODES.grad;
@@ -2774,7 +2826,8 @@ function applyTheme(){
   if (tc) tc.setAttribute('content', mp.themeColor);
   const bt = $('brandTitle'); if (bt) bt.textContent = mp.brand;
   const ft = $('fsTitle'); if (ft) ft.textContent = mp.brand;
-  document.title = mp.brand + ' · made by 홍쌤';
+  document.title = mp.brand + ' · ' + creditMadeBy();
+  renderCreditUi();
 }
 
 function applyRatioClasses(){
@@ -3005,6 +3058,7 @@ function refreshAll(resetNow){
   renderChips();
   renderSceneEditor();
   renderPhotoManager();
+  renderCreditUi();
   const fn = $('fFileName'); if (fn && document.activeElement !== fn) fn.value = S.fileName || '';
   paint();
   queueThumbs(!!resetNow);
@@ -3536,6 +3590,9 @@ function sceneNotes(sc){
       if (nums.length) lines.push('숫자: ' + nums.join(' · '));
     }
   }
+  lines.push('');
+  lines.push('크레딧: ' + creditMadeBy());
+  lines.push('출처(고정): ' + LOCKED_POWERED_BY);
   return lines.join('\n');
 }
 
@@ -3644,6 +3701,10 @@ async function bootStandalone(d){
   S = Object.assign(defaultState((d.state && d.state.mode) || 'grad'), d.state || {});
   if (!MODES[S.mode]) S.mode = 'grad';
   if (!RATIOS[S.ratio]) S.ratio = '16:9';
+  // 예전 저장본·변조된 state JSON이 두 줄 크레딧을 담고 있어도 첫 줄(made by ...)만 취한다.
+  const legacyCredit = (d.state && typeof d.state.credit === 'string' && d.state.credit) ? d.state.credit : ((d.state && typeof d.state.madeBy === 'string') ? d.state.madeBy : '');
+  S.madeBy = sanitizeMadeBy(legacyCredit);
+  delete S.credit; delete S.poweredBy;
   S.sample = false; S.autosave = false;
   const meta = S.photos || [];
   S.photos = [];
@@ -3675,6 +3736,7 @@ async function bootStandalone(d){
   TL = buildTimeline(S.mode);
   selectedScene = 0; activeSceneIdx = -1;
   document.body.setAttribute('data-mode', S.mode);
+  renderCreditUi();
   layoutViewer();
   try {
     if (document.fonts && document.fonts.ready){ await Promise.race([document.fonts.ready, wait(1600)]); }
@@ -3826,6 +3888,28 @@ function wireApp(){
   $('btnReset').addEventListener('click', resetAll);
   $('fFileName').addEventListener('input', function(e){ S.fileName = e.target.value; persist(); });
 
+  // 만든 사람(made by)만 수정 가능 · Powered by 출처 문구는 잠금(코드 상수로만 렌더)
+  const fMadeBy = $('fMadeBy');
+  if (fMadeBy){
+    fMadeBy.addEventListener('input', function(){
+      S.madeBy = fMadeBy.value;
+      renderCreditUi();
+      persist(); paint(); queueThumbs();
+    });
+    fMadeBy.addEventListener('change', function(){
+      S.madeBy = creditMadeBy();
+      fMadeBy.value = S.madeBy;
+      renderCreditUi(); persist(); paint(); queueThumbs();
+    });
+    fMadeBy.addEventListener('blur', function(){
+      const clean = creditMadeBy();
+      S.madeBy = clean;
+      if (fMadeBy.value !== clean) fMadeBy.value = clean;
+      renderCreditUi(); persist(); paint(); queueThumbs();
+    });
+    fMadeBy.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); fMadeBy.blur(); } });
+  }
+
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape' && fsOpen){ closeFs(); return; }
     if (fsOpen || EXPORT_DATA) return;
@@ -3872,6 +3956,10 @@ async function loadSaved(){
   S = Object.assign(defaultState(parsed.mode || 'grad'), parsed);
   if (!MODES[S.mode]) S.mode = 'grad';
   if (!RATIOS[S.ratio]) S.ratio = '16:9';
+  // 크레딧 마이그레이션: 예전 저장본이 두 줄 크레딧(credit 필드 또는 madeBy에 두 줄)을 담고 있으면 첫 줄(made by ...)만 추출한다.
+  const legacyCredit = (typeof parsed.credit === 'string' && parsed.credit) ? parsed.credit : (typeof parsed.madeBy === 'string' ? parsed.madeBy : '');
+  S.madeBy = sanitizeMadeBy(legacyCredit);
+  delete S.credit; delete S.poweredBy;
   if (S.music !== 'custom' && ['piano', 'chime', 'strings', 'none'].indexOf(S.music) < 0) S.music = MODES[S.mode].music;
   if (S.music === 'custom' && !S.audioKey) S.music = MODES[S.mode].music;
   S.autosave = parsed.autosave !== false;
@@ -3926,6 +4014,7 @@ async function bootApp(){
 
 window.__filmDebug = {
   get state(){ return S; },
+  get credit(){ return { madeBy: creditMadeBy(), poweredBy: LOCKED_POWERED_BY }; },
   get playing(){ return playing; },
   get now(){ return now; },
   timeline: function(){ return TL; },
