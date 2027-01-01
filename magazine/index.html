@@ -467,6 +467,9 @@ const DEFAULT_MADE_BY = 'made by 홍쌤';
    사용자가 직접 입력한 학교명은 그대로 둔다. */
 const DEFAULT_SCHOOL_PLACE = '행복고등학교 3학년';
 const LEGACY_SCHOOL_PLACES = ['한빛고등학교 3학년', '창원경일여자고등학교 3학년'];
+/* 졸업 필름 오프닝 표지: 새 클래식 필름 카메라 사진. 예전 표지(grad-5)를 쓰던 저장본은 자동 이전한다. */
+const GRAD_COVER_SRC = 'assets/grad-cover-camera.jpg';
+const LEGACY_GRAD_COVER_SRC = 'assets/grad-5.jpg';
 function migrateLegacyPlace(place){
   const v = String(place == null ? '' : place).trim();
   return LEGACY_SCHOOL_PLACES.indexOf(v) >= 0 ? DEFAULT_SCHOOL_PLACE : place;
@@ -520,7 +523,7 @@ const MODES = {
     letter: '서툴렀기에 더 빛났고, 함께였기에 아름다웠던 날들.\n교복 주머니 속 작은 메모처럼,\n우리가 함께 웃고 고민한 모든 계절이\n오래도록 따뜻한 문장으로 남기를 바랍니다.\n\n새로운 첫 페이지를 진심으로 축하해.',
     h1v: '365', h1l: '함께한 날', h2v: '24', h2l: '남긴 순간', h3v: '∞', h3l: '앞으로의 꿈',
     samples: [
-      { src: 'assets/grad-5.jpg', cap: '카메라에 담아 둔 마지막 계절' },
+      { src: GRAD_COVER_SRC, cap: '카메라에 담아 둔 마지막 계절' },
       { src: 'assets/grad-1.jpg', cap: '푸른 하늘로 날린 우리의 꿈' },
       { src: 'assets/grad-3.jpg', cap: '벚꽃 핀 교정의 봄날' },
       { src: 'assets/grad-2.jpg', cap: '책상 위에 놓인 졸업장과 꽃다발' },
@@ -1041,7 +1044,7 @@ function drawBadge(ctx, x, y, text, fs, bg, fg, rotDeg, U){
    ============================================================ */
 function gCamera(ctx, W, H, lt, dur, isPort, U){
   const p = CL(lt / dur);
-  paintBlurBg(ctx, W, H, photoIdxFor('assets/grad-5.jpg', 0), lt, 0.95, 18);
+  paintBlurBg(ctx, W, H, photoIdxFor(GRAD_COVER_SRC, 0), lt, 0.95, 18);
   let g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, 'rgba(26,16,9,0.24)'); g.addColorStop(0.42, 'rgba(20,12,7,0.04)');
   g.addColorStop(0.72, 'rgba(16,10,6,0.50)'); g.addColorStop(1, 'rgba(11,6,3,0.88)');
@@ -1524,7 +1527,7 @@ function gDarkroom(ctx, W, H, lt, dur, isPort, U){
 
 /* ── NEW · 연속 촬영 — 뷰파인더 너머 컨택트 시트에 여섯 순간이 연달아 찰칵 ── */
 function gBurst(ctx, W, H, lt, dur, isPort, U){
-  const seq = sampleIndexSeq(['assets/grad-1.jpg','assets/grad-7.jpg','assets/grad-8.jpg','assets/grad-2.jpg','assets/grad-3.jpg','assets/grad-5.jpg']);
+  const seq = sampleIndexSeq(['assets/grad-1.jpg','assets/grad-7.jpg','assets/grad-8.jpg','assets/grad-2.jpg','assets/grad-3.jpg',GRAD_COVER_SRC]);
   const N = 6;
   const frames = [];
   for (let k = 0; k < N; k++) frames.push(seq ? seq[k] : normIdx(k));
@@ -2762,7 +2765,7 @@ function sceneDefs(mode){
     ];
   }
   return [
-    { id:'camera', name:'카메라', dur:5.0, render: gCamera, edit:[EDIT_TITLE, EDIT_SUB, EDIT_LABEL, EDIT_PLACE], hint:'흐릿한 표지 사진(grad-5) 위로 따뜻한 보케가 떠다니는 오프닝이에요.' },
+    { id:'camera', name:'카메라', dur:5.0, render: gCamera, edit:[EDIT_TITLE, EDIT_SUB, EDIT_LABEL, EDIT_PLACE], hint:'클래식 필름 카메라 표지 사진(grad-cover-camera) 위로 따뜻한 보케가 떠다니는 오프닝이에요.' },
     { id:'title', name:'타이틀', dur:6.0, render: gTitle, edit:[EDIT_TITLE, EDIT_SUB, EDIT_LABEL, EDIT_DATE], hint:'다크룸 카드와 금빛 실루엣 사진(grad-1)이 나뉜 타이틀 화면이에요.' },
     { id:'filmstrip', name:'필름', dur:8.5, render: gFilmstrip, edit:[{ t:'caps', idx:'all' }], hint:'사진이 35mm 필름 스프로켓 구멍을 따라 흐르며 지나가요.' },
     { id:'darkroom', name:'암실', dur:7.0, render: gDarkroom, edit:[{ t:'caps', idx:[6,3] }], hint:'붉은 세이프라이트 아래, 인화지 두 장(grad-7·grad-2) 위로 사진이 서서히 현상돼요. 물결이 잔잔히 흔들려요.' },
@@ -4727,12 +4730,26 @@ async function loadSaved(){
     S.photos.forEach(function(p){ if (prevCaps[p.src] != null) p.caption = prevCaps[p.src]; });
     sampleRebuilt = true;
   }
+  /* 표지 사진 마이그레이션: 예전 졸업 표지(grad-5)를 아직 쓰는 저장본이면
+     새 클래식 필름 카메라 표지(grad-cover-camera)로 바꿔, 초기화 없이도 바로 새 사진이 보이게 한다. */
+  let coverMigrated = false;
+  if (S.mode === 'grad' && S.photos.length && S.photos[0] && S.photos[0].src === LEGACY_GRAD_COVER_SRC){
+    const oldCap = S.photos[0].caption;
+    S.photos[0] = { id: 'sample_grad_0', caption: oldCap || MODES.grad.samples[0].cap, sample: true, src: GRAD_COVER_SRC };
+    try {
+      if (!media.has('sample_grad_0')){
+        const entry = await loadImageEntry(GRAD_COVER_SRC, 'sample_grad_0');
+        media.set('sample_grad_0', entry);
+      }
+    } catch(e){}
+    coverMigrated = true;
+  }
   if (S.audioKey){
     const ab = await kvGet('aud:' + S.audioKey);
     if (ab){ audioBlobMap.set(S.audioKey, ab); savedImg[S.audioKey] = true; }
   }
   // 이전된 기본 학교명·음악·예시 구성을 저장본에도 반영(다음 로드부터는 바로 새 기본값)
-  if (placeMigrated || sampleRebuilt){ try { await kvPut('state', JSON.stringify(serializeState())); } catch(e){} }
+  if (placeMigrated || sampleRebuilt || coverMigrated){ try { await kvPut('state', JSON.stringify(serializeState())); } catch(e){} }
   return true;
 }
 
