@@ -3337,12 +3337,12 @@ function dyTriptych(ctx, W, H, lt, dur, isPort, U){
     let fs = Math.round(U * (isPort ? 0.034 : 0.030));
     const minFs = Math.max(10, Math.round(U * 0.020));
     for (;;){
-      ctx.font = '500 ' + fs + 'px ' + FONT_SANS;
+      ctx.font = '500 ' + fs + 'px ' + FONT_KKOMI;
       if (ctx.measureText(capTxt).width <= maxTextW || fs <= minFs) break;
       fs -= 1;
     }
     const txt = fitTextLine(ctx, capTxt, maxTextW);
-    ctx.font = '500 ' + fs + 'px ' + FONT_SANS;
+    ctx.font = '500 ' + fs + 'px ' + FONT_KKOMI;
     const tw = Math.min(capMaxW * 0.92, ctx.measureText(txt).width + padX * 2);
     const ph = Math.min(Math.max(Math.round(U * 0.072), Math.round(fs * 1.9)), capMaxH * 0.34);
     const px = capCx - tw / 2, py = capBottom - inset - ph;
