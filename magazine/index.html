@@ -124,9 +124,21 @@ canvas{max-width:100%}
 .btn-play.on .i-pause{display:block}
 input[type=range]{flex:1 1 auto;width:100%;height:26px;accent-color:var(--accent);cursor:pointer}
 .timecode{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+/* 영상 길이 빠른 조절 (짧게 · 기본 · 여유롭게 · 길게) */
+.dur-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.dur-title{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.dur-pills{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface2)}
+.dur-pills button{min-height:32px;padding:5px 11px;border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.dur-pills button + button{border-left:1px solid var(--line)}
+.dur-pills button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.dur-pills button em{font-style:normal;font-size:10.5px;font-weight:600;opacity:.7;font-variant-numeric:tabular-nums}
+.dur-pills button:active{transform:scale(.98)}
+.dur-total{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:700;color:var(--accent);white-space:nowrap;padding:4px 10px;border-radius:999px;border:1px solid var(--accent);background:var(--accent-soft)}
 .scene-strip{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:thin;scroll-snap-type:x proximity}
 .scene-card{flex:0 0 112px;display:flex;flex-direction:column;gap:5px;padding:0;border:0;background:transparent;color:var(--muted);scroll-snap-align:start}
+.scene-card .sc-thumb{position:relative;display:block;line-height:0}
 .scene-card canvas{display:block;width:100%;height:auto;border-radius:9px;background:#0c0705;box-shadow:0 0 0 1px var(--line)}
+.scene-card .sc-dur{position:absolute;right:5px;bottom:5px;padding:2px 6px;border-radius:999px;background:rgba(12,8,5,.78);color:#fff;font-family:var(--sans);font-size:10.5px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:.01em;pointer-events:none;white-space:nowrap}
 .scene-card .sc-name{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1px}
 .scene-card[aria-current="true"] canvas{box-shadow:0 0 0 2px var(--accent),0 8px 20px var(--accent-soft)}
 .scene-card[aria-current="true"] .sc-name{color:var(--accent)}
@@ -143,6 +155,16 @@ input[type=range]{flex:1 1 auto;width:100%;height:26px;accent-color:var(--accent
 .se-head small{display:block;font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:700;font-family:var(--eng)}
 .se-head h2{margin:2px 0 0;font:700 21px/1.2 var(--serif);color:var(--ink)}
 .se-head .se-dur{font-family:var(--sans);letter-spacing:0;font-size:12px;color:var(--dim);font-weight:600}
+/* 장면별 길이 슬라이더 (3.0초~15.0초 · 0.5초 단위) */
+.scene-dur-field{border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:9px 11px 6px;gap:3px}
+.scene-dur-tools{display:inline-flex;align-items:center;gap:8px}
+.scene-dur-val{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.dur-reset{min-height:26px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);background:var(--input);color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap}
+.dur-reset:hover{border-color:var(--accent);color:var(--accent)}
+.dur-reset:disabled{opacity:.42;cursor:default;border-color:var(--line)}
+.dur-reset:active{transform:scale(.97)}
+.scene-dur-field input[type=range]{height:22px}
+.dur-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
 .se-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
 .fields{display:flex;flex-direction:column;gap:10px}
 .field{display:flex;flex-direction:column;gap:5px}
@@ -333,6 +355,16 @@ body.standalone #viewer{position:fixed;inset:0;display:flex;flex-direction:colum
       </button>
       <input id="scrubber" type="range" min="0" max="51" step="0.01" value="0" aria-label="재생 위치">
       <span id="timeText" class="timecode">0:00 / 0:51</span>
+    </div>
+    <div class="dur-bar" id="durBar" role="group" aria-label="영상 길이 조절">
+      <span class="dur-title">⏱ 영상 길이</span>
+      <div class="dur-pills" id="paceRow" role="group" aria-label="영상 길이 빠른 선택">
+        <button type="button" data-pace="short" aria-pressed="false">짧게<em>0.75×</em></button>
+        <button type="button" data-pace="base" aria-pressed="true">기본<em>1.0×</em></button>
+        <button type="button" data-pace="relaxed" aria-pressed="false">여유롭게<em>1.35×</em></button>
+        <button type="button" data-pace="long" aria-pressed="false">길게<em>1.75×</em></button>
+      </div>
+      <span class="dur-total" id="durTotalBadge" aria-live="polite">총 1:01</span>
     </div>
     <div class="scene-strip" id="sceneStrip" aria-label="장면 이동"></div>
     <p class="hint-line">장면을 누르면 그 장면으로 바로 이동해요 · 화면을 누르면 재생/정지</p>
@@ -676,6 +708,7 @@ function defaultState(mode){
     music: mp.music, vol: 65, audioKey: '', audioName: '',
     gradCast: 'class', person: DEFAULT_PERSON_NAME,
     triptychLayout: 'top2', triptychSplit: 44, triptychFocus: [0.62, 0.82, 0.50],
+    pace: 'base', sceneDurs: {},
     madeBy: DEFAULT_MADE_BY,
     sample: true, photos: []
   };
@@ -3458,6 +3491,96 @@ const EDIT_PLACE = { t:'text', k:'place', l:'학교 · 반 / 장소', max:36 };
 const EDIT_DATE  = { t:'text', k:'date', l:'날짜', max:20 };
 const EDIT_CLOSE = { t:'text', k:'closing', l:'마지막 인사', max:30 };
 
+/* ============================================================
+   장면별 시간 · 전체 길이(페이스) 조절
+   장면당 3.0초 ~ 15.0초 (0.5초 단위) · 짧게 0.75× / 기본 1.0× / 여유롭게 1.35× / 길게 1.75×
+   sceneDurs 는 모드별({ grad:{장면id:초}, class:{...}, daily:{...} })로 저장한다.
+   ============================================================ */
+const DUR_MIN = 3.0, DUR_MAX = 15.0, DUR_STEP = 0.5;
+const DUR_PRESETS = [
+  { id:'short',   name:'짧게',     mult:0.75 },
+  { id:'base',    name:'기본',     mult:1.00 },
+  { id:'relaxed', name:'여유롭게', mult:1.35 },
+  { id:'long',    name:'길게',     mult:1.75 }
+];
+function durPreset(id){
+  for (let i = 0; i < DUR_PRESETS.length; i++) if (DUR_PRESETS[i].id === id) return DUR_PRESETS[i];
+  return DUR_PRESETS[1];
+}
+function clampDur(v){
+  const n = Math.round((Number(v) || 0) / DUR_STEP) * DUR_STEP;
+  return Math.round(Math.max(DUR_MIN, Math.min(DUR_MAX, n)) * 10) / 10;
+}
+function baseDurFor(mode, id){
+  const defs = sceneDefs(mode);
+  for (let i = 0; i < defs.length; i++) if (defs[i].id === id) return defs[i].dur;
+  return 5.0;
+}
+function presetDurFor(mode, id, paceId){
+  const base = baseDurFor(mode, id);
+  const pr = durPreset(paceId);
+  if (!pr || pr.mult === 1) return base;
+  return clampDur(base * pr.mult);
+}
+function presetDurMap(mode, paceId){
+  const defs = sceneDefs(mode), map = {};
+  for (let i = 0; i < defs.length; i++) map[defs[i].id] = presetDurFor(mode, defs[i].id, paceId);
+  return map;
+}
+function effectiveDurMap(mode){
+  const base = presetDurMap(mode, 'base');
+  const ov = (S && S.sceneDurs && typeof S.sceneDurs === 'object') ? S.sceneDurs[mode] : null;
+  if (!ov || typeof ov !== 'object') return base;
+  const out = {};
+  for (const k in base){
+    const v = ov[k];
+    out[k] = (typeof v === 'number' && isFinite(v)) ? clampDur(v) : base[k];
+  }
+  return out;
+}
+function paceOfDurMap(mode, map){
+  for (let i = 0; i < DUR_PRESETS.length; i++){
+    const pm = presetDurMap(mode, DUR_PRESETS[i].id);
+    let same = true;
+    for (const k in pm){ if (Math.abs(pm[k] - map[k]) > 0.001){ same = false; break; } }
+    if (same) return DUR_PRESETS[i].id;
+  }
+  return 'custom';
+}
+function currentPaceId(mode){
+  const m = mode || S.mode;
+  return paceOfDurMap(m, effectiveDurMap(m));
+}
+function sanitizeDurState(){
+  if (!S.sceneDurs || typeof S.sceneDurs !== 'object' || Array.isArray(S.sceneDurs)) S.sceneDurs = {};
+  for (const m in S.sceneDurs){
+    if (!MODES[m] || !S.sceneDurs[m] || typeof S.sceneDurs[m] !== 'object' || Array.isArray(S.sceneDurs[m])){ delete S.sceneDurs[m]; continue; }
+    const ids = sceneDefs(m).map(function(d){ return d.id; });
+    for (const k in S.sceneDurs[m]){
+      const v = S.sceneDurs[m][k];
+      if (ids.indexOf(k) < 0 || typeof v !== 'number' || !isFinite(v)) delete S.sceneDurs[m][k];
+      else S.sceneDurs[m][k] = clampDur(v);
+    }
+  }
+  if (typeof S.pace !== 'string' || !DUR_PRESETS.some(function(p){ return p.id === S.pace; })) S.pace = 'base';
+}
+function ensureModeDurMap(mode){
+  if (!S.sceneDurs || typeof S.sceneDurs !== 'object') S.sceneDurs = {};
+  if (!S.sceneDurs[mode] || typeof S.sceneDurs[mode] !== 'object') S.sceneDurs[mode] = {};
+  const cur = effectiveDurMap(mode);
+  for (const k in cur) if (typeof S.sceneDurs[mode][k] !== 'number') S.sceneDurs[mode][k] = cur[k];
+  return S.sceneDurs[mode];
+}
+function normalizeModeDur(mode){
+  const map = effectiveDurMap(mode);
+  const base = presetDurMap(mode, 'base');
+  let isBase = true;
+  for (const k in base){ if (Math.abs(base[k] - map[k]) > 0.001){ isBase = false; break; } }
+  if (isBase){ delete S.sceneDurs[mode]; S.pace = 'base'; return; }
+  S.sceneDurs[mode] = map;
+  S.pace = paceOfDurMap(mode, map);
+}
+
 function sceneDefs(mode){
   if (mode === 'class'){
     return [
@@ -3493,15 +3616,18 @@ function sceneDefs(mode){
 }
 
 function buildTimeline(mode){
-  if (TIMELINES[mode]) return TIMELINES[mode];
   const defs = sceneDefs(mode);
+  const durs = effectiveDurMap(mode);
   let t = 0;
   const list = defs.map(function(d, i){
-    const o = Object.assign({}, d, { idx: i, start: t, end: t + d.dur });
-    t += d.dur;
+    const du = (durs[d.id] != null) ? durs[d.id] : d.dur;
+    const o = Object.assign({}, d, { baseDur: d.dur, dur: du, idx: i, start: t, end: t + du });
+    t += du;
     return o;
   });
-  TIMELINES[mode] = { list: list, total: t };
+  t = Math.round(t * 1000) / 1000;
+  const sig = list.map(function(o){ return o.dur; }).join(',');
+  TIMELINES[mode] = { list: list, total: t, sig: sig };
   return TIMELINES[mode];
 }
 
@@ -4063,6 +4189,54 @@ async function prepareAudioBuffer(){
   } catch(e){}
 }
 
+/* BGM/내 음악 버퍼를 영상 길이에 맞춰 재생한다.
+   영상이 원음보다 길면 2.0초 크로스페이드로 부드럽게 이어 붙이고(끝이 자연스럽게 겹침),
+   마지막은 2.5초 동안 깔끔하게 페이드아웃해서 뚝 끊기지 않는다. */
+function scheduleLoopedSource(o, buf, gainVal, total, dest){
+  const OUT = 2.5;                                    /* 마지막 페이드아웃 */
+  const D = buf.duration || 0;
+  const XF = Math.min(2.0, Math.max(0.25, D * 0.25)); /* 루프 이음 크로스페이드(기본 2.0초) */
+  const master = o.createGain();
+  const fin = Math.min(1.2, Math.max(0.2, total * 0.08));
+  const fout = Math.min(OUT, Math.max(0.3, total * 0.5));
+  master.gain.setValueAtTime(0, 0);
+  master.gain.linearRampToValueAtTime(gainVal, fin);
+  if (total > fin + fout) master.gain.setValueAtTime(gainVal, total - fout);
+  master.gain.linearRampToValueAtTime(0, total);
+  master.connect(dest);
+
+  /* 두 곡이 겹치는 동안은 등출력(equal-power) 곡선으로 부드럽게 교차한다. */
+  const fade = function(param, t0, dur, from, to){
+    const steps = 16;
+    param.setValueAtTime(from, t0);
+    for (let i = 1; i <= steps; i++){
+      const x = i / steps;
+      const y = Math.sqrt(from * from * (1 - x) + to * to * x);
+      param.linearRampToValueAtTime(y, t0 + dur * x);
+    }
+    param.setValueAtTime(to, t0 + dur);
+  };
+
+  if (!(D > 0.4) || total <= D + 0.02){
+    const src = o.createBufferSource(); src.buffer = buf; src.loop = false;
+    src.connect(master); src.start(0, 0); src.stop(total);
+    return;
+  }
+  const step = Math.max(0.5, D - XF);
+  for (let k = 0; k * step < total - 0.05 && k < 400; k++){
+    const s = k * step;
+    const src = o.createBufferSource(); src.buffer = buf; src.loop = false;
+    const g = o.createGain();
+    src.connect(g); g.connect(master);
+    if (k === 0){ g.gain.setValueAtTime(1, 0); }
+    else { fade(g.gain, s, XF, 0, 1); }
+    const nextS = (k + 1) * step;
+    if (nextS < total - 0.05){ fade(g.gain, nextS, XF, 1, 0); }
+    src.start(s, 0);
+    src.stop(Math.min(total, s + D));
+  }
+}
+
 async function renderAudioTrack(total){
   if (S.music === 'none' || S.vol <= 0) return null;
   const OACtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -4073,14 +4247,7 @@ async function renderAudioTrack(total){
     let buf = S.audioKey && audioBufs.get(S.audioKey);
     if (!buf){ await prepareAudioBuffer(); buf = S.audioKey && audioBufs.get(S.audioKey); }
     if (buf){
-      const src = o.createBufferSource(); src.buffer = buf; src.loop = true;
-      const g = o.createGain();
-      g.gain.setValueAtTime(0.0001, 0);
-      g.gain.linearRampToValueAtTime(gv, Math.min(1.5, total*0.15));
-      g.gain.setValueAtTime(gv, Math.max(0, total - 1.8));
-      g.gain.linearRampToValueAtTime(0.0001, total);
-      src.connect(g); g.connect(o.destination);
-      src.start(0); src.stop(total);
+      scheduleLoopedSource(o, buf, gv, total, o.destination);
       return o.startRendering();
     }
     synthMusic(o, o.destination, 'piano', total, gv);
@@ -4093,14 +4260,7 @@ async function renderAudioTrack(total){
     catch(e){ buf = null; bgmFail[S.music] = true; }
     try { updateBgmCard(); } catch(_e){}
     if (buf){
-      const src = o.createBufferSource(); src.buffer = buf; src.loop = true;
-      const g = o.createGain();
-      g.gain.setValueAtTime(0.0001, 0);
-      g.gain.linearRampToValueAtTime(gv, Math.min(1.2, total*0.08));
-      g.gain.setValueAtTime(gv, Math.max(0, total - 1.9));
-      g.gain.linearRampToValueAtTime(0.0001, total);
-      src.connect(g); g.connect(o.destination);
-      src.start(0); src.stop(total);
+      scheduleLoopedSource(o, buf, gv, total, o.destination);
       return o.startRendering();
     }
     /* MP3를 불러오지 못했을 때만: Web Audio 신스 안전망 */
@@ -4140,7 +4300,7 @@ async function startAudio(offset){
 }
 
 async function getAudioBuffer(){
-  const key = [S.music, S.vol, S.audioKey || '', Math.round(TL.total*100)].join('|');
+  const key = [S.music, S.vol, S.audioKey || '', TL.sig || Math.round(TL.total*100)].join('|');
   if (liveBufCache.key === key && liveBufCache.buf) return liveBufCache.buf;
   if (S.music === 'custom' && !(S.audioKey && audioBufs.has(S.audioKey))) await prepareAudioBuffer();
   const buf = await renderAudioTrack(TL.total);
@@ -4368,9 +4528,39 @@ function renderSceneEditor(){
   left.appendChild(el('small', '', '장면 ' + String(selectedScene + 1).padStart(2, '0') + ' / ' + String(TL.list.length).padStart(2, '0')));
   left.appendChild(el('h2', '', s.name));
   head.appendChild(left);
-  head.appendChild(el('small', 'se-dur', s.dur.toFixed(1) + '초'));
+  const durSmall = el('small', 'se-dur', s.dur.toFixed(1) + '초'); durSmall.id = 'sceneDurHead';
+  head.appendChild(durSmall);
   box.appendChild(head);
   if (s.hint){ box.appendChild(el('p', 'se-hint', s.hint)); }
+
+  /* 장면 길이 슬라이더 — 3.0초 ~ 15.0초 · 0.5초 단위, 기본값으로 되돌리기 */
+  const durField = el('div', 'field scene-dur-field');
+  const durHead = el('div', 'trip-range-head');
+  durHead.appendChild(el('label', 'lab', '장면 길이'));
+  const durTools = el('span', 'scene-dur-tools');
+  const durVal = el('span', 'val scene-dur-val', s.dur.toFixed(1) + '초'); durVal.id = 'sceneDurVal';
+  const durReset = document.createElement('button');
+  durReset.type = 'button'; durReset.id = 'sceneDurReset'; durReset.className = 'dur-reset'; durReset.textContent = '기본';
+  durReset.title = '이 장면을 기본 ' + s.baseDur.toFixed(1) + '초로 되돌려요';
+  durReset.setAttribute('aria-label', s.name + ' 장면 길이를 기본 ' + s.baseDur.toFixed(1) + '초로 되돌리기');
+  durReset.disabled = Math.abs(s.dur - s.baseDur) < 0.001;
+  durReset.addEventListener('click', function(){ resetSceneDuration(s.id); });
+  durTools.appendChild(durVal); durTools.appendChild(durReset);
+  durHead.appendChild(durTools);
+  durField.appendChild(durHead);
+  const durRange = document.createElement('input');
+  durRange.type = 'range'; durRange.id = 'sceneDurRange';
+  durRange.min = String(DUR_MIN); durRange.max = String(DUR_MAX); durRange.step = String(DUR_STEP);
+  durRange.value = String(s.dur);
+  durRange.setAttribute('aria-label', s.name + ' 장면 길이 (' + DUR_MIN + '초~' + DUR_MAX + '초, 0.5초 단위)');
+  durRange.addEventListener('input', function(){ setSceneDuration(s.id, +durRange.value, { live: true }); });
+  durRange.addEventListener('change', function(){ persist(); queueThumbs(true); });
+  durField.appendChild(durRange);
+  const durScale = el('div', 'dur-scale');
+  durScale.appendChild(el('span', '', DUR_MIN.toFixed(0) + '초'));
+  durScale.appendChild(el('span', '', DUR_MAX.toFixed(0) + '초'));
+  durField.appendChild(durScale);
+  box.appendChild(durField);
 
   const fields = el('div', 'fields');
   const edits = s.edit || [];
@@ -4589,8 +4779,11 @@ function renderThumbs(){
     b.setAttribute('aria-label', s.name + ' 장면으로 이동');
     const cv = document.createElement('canvas'); cv.width = tw; cv.height = th;
     try { drawFrame(cv.getContext('2d'), tw, th, s.start + s.dur*0.45); } catch(e){}
+    const thumb = el('span', 'sc-thumb');
+    thumb.appendChild(cv);
+    thumb.appendChild(el('span', 'sc-dur', s.dur.toFixed(1) + '초'));
     const nm = el('span', 'sc-name', s.name);
-    b.appendChild(cv); b.appendChild(nm);
+    b.appendChild(thumb); b.appendChild(nm);
     (function(idx){ b.addEventListener('click', function(){ onSceneCard(idx); }); })(i);
     strip.appendChild(b);
   }
@@ -4618,6 +4811,73 @@ function applyRatioClassesAndLayout(){
   if (EXPORT_DATA) layoutViewer();
 }
 
+/* ---------- 장면 시간 · 전체 길이 조절 동작 ---------- */
+let audioRefreshTimer = 0;
+function scheduleAudioRefresh(){
+  if (!playing) return;
+  clearTimeout(audioRefreshTimer);
+  audioRefreshTimer = setTimeout(function(){
+    audioRefreshTimer = 0;
+    if (playing) startAudio(now);
+  }, 140);
+}
+function updateDurationUi(){
+  const cur = currentPaceId(S.mode);
+  document.querySelectorAll('#paceRow button[data-pace]').forEach(function(b){
+    b.setAttribute('aria-pressed', b.getAttribute('data-pace') === cur ? 'true' : 'false');
+  });
+  const badge = $('durTotalBadge'); if (badge) badge.textContent = '총 ' + mmss(TL.total);
+  const sc = $('scrubber'); if (sc) sc.max = TL.total;
+  const fss = $('fsScrub'); if (fss) fss.max = TL.total;
+  const vs = $('vScrub'); if (vs) vs.max = TL.total;
+  const s = TL.list[selectedScene] || TL.list[0];
+  if (s){
+    const hd = $('sceneDurHead'); if (hd) hd.textContent = s.dur.toFixed(1) + '초';
+    const rg = $('sceneDurRange'); if (rg && +rg.value !== s.dur) rg.value = String(s.dur);
+    const vv = $('sceneDurVal'); if (vv) vv.textContent = s.dur.toFixed(1) + '초';
+    const rb = $('sceneDurReset'); if (rb) rb.disabled = Math.abs(s.dur - s.baseDur) < 0.001;
+  }
+}
+function commitDurationChange(opts){
+  opts = opts || {};
+  TL = buildTimeline(S.mode);
+  liveBufCache = { key: '', buf: null };
+  if (now > TL.total) now = Math.max(0, TL.total - 0.01);
+  if (opts.rerenderEditor) renderSceneEditor();
+  updateDurationUi();
+  persist();
+  paint();
+  queueThumbs(true);
+  scheduleAudioRefresh();
+}
+function applyPace(paceId){
+  if (!MODES[S.mode]) return;
+  const pr = durPreset(paceId);
+  if (!S.sceneDurs || typeof S.sceneDurs !== 'object') S.sceneDurs = {};
+  if (pr.id === 'base'){
+    delete S.sceneDurs[S.mode];
+    S.pace = 'base';
+  } else {
+    S.sceneDurs[S.mode] = presetDurMap(S.mode, pr.id);
+    S.pace = pr.id;
+  }
+  commitDurationChange({ rerenderEditor: true });
+  toast('영상 길이 ' + pr.name + ' · 총 ' + mmss(TL.total));
+}
+function setSceneDuration(sceneId, val){
+  const map = ensureModeDurMap(S.mode);
+  map[sceneId] = clampDur(val);
+  normalizeModeDur(S.mode);
+  commitDurationChange({ rerenderEditor: false });
+}
+function resetSceneDuration(sceneId){
+  const map = ensureModeDurMap(S.mode);
+  map[sceneId] = baseDurFor(S.mode, sceneId);
+  normalizeModeDur(S.mode);
+  commitDurationChange({ rerenderEditor: true });
+  toast('장면 길이를 기본 ' + baseDurFor(S.mode, sceneId).toFixed(1) + '초로 되돌렸어요.');
+}
+
 function refreshAll(resetNow){
   if (resetNow){ pause(); now = 0; }
   applyRatioClasses();
@@ -4625,6 +4885,7 @@ function refreshAll(resetNow){
   renderSceneEditor();
   renderPhotoManager();
   renderCreditUi();
+  updateDurationUi();
   const fn = $('fFileName'); if (fn && document.activeElement !== fn) fn.value = S.fileName || '';
   paint();
   queueThumbs(!!resetNow);
@@ -4692,6 +4953,7 @@ async function setMode(mode){
     await loadSamples(mode);
   }
   TL = buildTimeline(mode);
+  S.pace = currentPaceId(mode);
   selectedScene = 0; activeSceneIdx = -1;
   liveBufCache = { key: '', buf: null };
   preloadBgm();
@@ -4750,7 +5012,9 @@ async function resetAll(){
   S = defaultState('grad');
   applySamplePhotos('grad');
   await loadSamples('grad');
+  sanitizeDurState();
   TL = buildTimeline('grad');
+  S.pace = currentPaceId('grad');
   selectedScene = 0; activeSceneIdx = -1;
   liveBufCache = { key: '', buf: null };
   preloadBgm();
@@ -5355,6 +5619,8 @@ async function bootStandalone(d){
   /* 3분할 벤토 상태: 단독 HTML에도 배치·분할 비율·사진 세로 위치를 그대로 살린다. */
   if (!(d.state && Array.isArray(d.state.triptychFocus))) S.triptychFocus = tripFocusDefaultsForPhotos();
   sanitizeTriptych();
+  sanitizeDurState();
+  S.pace = currentPaceId(S.mode);
   TL = buildTimeline(S.mode);
   selectedScene = 0; activeSceneIdx = -1;
   document.body.setAttribute('data-mode', S.mode);
@@ -5396,6 +5662,9 @@ function wireFreeEvents(){
 function wireApp(){
   document.querySelectorAll('.mode-tab').forEach(function(b){
     b.addEventListener('click', function(){ setMode(b.getAttribute('data-mode')); });
+  });
+  document.querySelectorAll('#paceRow button[data-pace]').forEach(function(b){
+    b.addEventListener('click', function(){ applyPace(b.getAttribute('data-pace')); });
   });
   document.querySelectorAll('#gradCastRow .seg button[data-cast]').forEach(function(b){
     b.addEventListener('click', function(){
@@ -5618,6 +5887,7 @@ async function loadSaved(){
   if (S.music !== 'custom' && !BGM_LIB[S.music] && S.music !== 'none') S.music = MODES[S.mode].music;
   if (S.music === 'custom' && !S.audioKey) S.music = MODES[S.mode].music;
   S.autosave = parsed.autosave !== false;
+  sanitizeDurState();
   const kept = [];
   const list = parsed.photos || [];
   for (let i = 0; i < list.length; i++){
@@ -5690,6 +5960,8 @@ async function bootApp(){
     applySamplePhotos(S.mode);
     await loadSamples(S.mode);
   }
+  sanitizeDurState();
+  S.pace = currentPaceId(S.mode);
   TL = buildTimeline(S.mode);
   selectedScene = 0; activeSceneIdx = 0;
   wireApp();
@@ -5719,6 +5991,17 @@ window.__filmDebug = {
   scene: function(i){ onSceneCard(i); },
   mode: function(m){ return setMode(m); },
   ratio: function(r){ S.ratio = r; applyRatioClasses(); paint(); queueThumbs(); },
+  durations: function(){
+    return {
+      mode: S.mode, pace: currentPaceId(S.mode), paceState: S.pace, total: TL.total, totalText: mmss(TL.total),
+      min: DUR_MIN, max: DUR_MAX, step: DUR_STEP,
+      list: TL.list.map(function(s){ return { id: s.id, name: s.name, dur: s.dur, baseDur: s.baseDur, start: s.start, end: s.end }; }),
+      sceneDurs: S.sceneDurs ? JSON.parse(JSON.stringify(S.sceneDurs)) : {}
+    };
+  },
+  setPace: applyPace,
+  setSceneDur: function(i, v){ const sc = TL.list[i]; if (sc) setSceneDuration(sc.id, v); },
+  resetSceneDur: function(i){ const sc = TL.list[i]; if (sc) resetSceneDuration(sc.id); },
   drawFrame: drawFrame,
   buildHtml: async function(){ return buildStandaloneHtml(await collectExportData()); },
   saveHtml: saveHtml,
@@ -5745,7 +6028,20 @@ window.__filmDebug = {
         const d = buf.getChannelData(c);
         for (let i = 0; i < d.length; i += 97){ const v = Math.abs(d[i]); if (v > peak) peak = v; sum += v * v; n++; }
       }
-      return { style: S.music, duration: buf.duration, channels: buf.numberOfChannels, sampleRate: buf.sampleRate, peak: peak, rms: Math.sqrt(sum / Math.max(1, n)) };
+      /* 원곡 길이를 넘어 루프된 구간(마지막 페이드아웃 전까지)에도 소리가 이어지는지 검증용 */
+      let loop = null;
+      try {
+        const srcDur = (S.music === 'custom') ? 0 : (bgmBufs[S.music] ? bgmBufs[S.music].duration : 0);
+        if (srcDur && buf.duration > srcDur + 0.5){
+          const d0 = buf.getChannelData(0);
+          const from = Math.floor((srcDur + 0.3) * buf.sampleRate);
+          const to = Math.min(d0.length, Math.floor(Math.max(from + 1, buf.duration - 2.7) * buf.sampleRate));
+          let lpk = 0, lsum = 0, ln = 0;
+          for (let i = from; i < to; i += 53){ const v = Math.abs(d0[i]); if (v > lpk) lpk = v; lsum += v * v; ln++; }
+          loop = { sourceDuration: +srcDur.toFixed(3), from: +(from / buf.sampleRate).toFixed(2), to: +(to / buf.sampleRate).toFixed(2), peak: lpk, rms: Math.sqrt(lsum / Math.max(1, ln)), samples: ln };
+        }
+      } catch(e){}
+      return { style: S.music, duration: buf.duration, length: buf.length, channels: buf.numberOfChannels, sampleRate: buf.sampleRate, peak: peak, rms: Math.sqrt(sum / Math.max(1, n)), loop: loop };
     } finally { S.music = prev; }
   },
   lastHtmlSize: 0,
