@@ -1658,7 +1658,7 @@ function clCover(ctx, W, H, lt, dur, isPort, U){
     ctx.fillText(fitTextLine(ctx, [S.place, S.date].filter(Boolean).join('  ·  '), maxW), x, ty);
     ctx.restore();
     const pw = U*(r45 ? 0.60 : 0.78);
-    clsPolaroid(ctx, 0, W*0.51, H*(r45 ? 0.71 : 0.715) + bob, pw, (r45 ? -2.0 : -2.5)*Math.PI/180, captionAt(0), U, { tape: 'rgba(250,238,205,0.84)', pattern: 'plain', tapeRot: 2, tapeW: 0.44 });
+    clsPolaroid(ctx, 0, W*0.51, H*(r45 ? 0.70 : 0.715) + bob, pw, (r45 ? -2.0 : -2.5)*Math.PI/180, captionAt(0), U, { tape: 'rgba(250,238,205,0.84)', pattern: 'plain', tapeRot: 2, tapeW: 0.44 });
     drawSparkle(ctx, W*0.88, H*(r45 ? 0.115 : 0.15), U*(r45 ? 0.03 : 0.034)*(0.8 + 0.2*Math.sin(lt*2.2)), '#f5b841', 0.95);
     drawHeart(ctx, W*0.09, H*(r45 ? 0.47 : 0.50), U*0.03, '#ef7c6b', -0.2, 0.9);
   }
@@ -3939,6 +3939,8 @@ window.__filmDebug = {
   buildHtml: async function(){ return buildStandaloneHtml(await collectExportData()); },
   saveHtml: saveHtml,
   ppt: startPptExport,
+  exportDims: exportDims,
+  pptSlideCfg: function(){ return PPT_SLIDES[S.ratio] || PPT_SLIDES['16:9']; },
   lastHtmlSize: 0,
   lastPpt: null
 };
