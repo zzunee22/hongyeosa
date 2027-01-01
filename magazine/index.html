@@ -1022,6 +1022,8 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
     ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, W, H);
 
+    const { ch, idx, local } = findChapter(tl, time);
+
     // Atmospheric blurred real-photo backdrop across cinematic chapters
     const bgPhoto = S.photos[(ch.kind === 'photo' ? ch.index : (idx % Math.max(1, S.photos.length)))] || S.photos[0];
     if (bgPhoto && media.get(bgPhoto.id)?.img) {
@@ -1039,7 +1041,6 @@ footer b{color:var(--ink);font-family:var(--eng);letter-spacing:.14em;font-size:
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, W, H);
 
-    const { ch, idx, local } = findChapter(tl, time);
     const p = clamp(local / ch.dur);
     // Keep very first cover frame immediately visible (no blank frame at t=0)
     const fadeIn = (idx === 0) ? 1 : easeOut(local / 0.55);
