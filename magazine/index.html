@@ -461,11 +461,15 @@ function defaultState(mode){
 }
 
 let S = defaultState('grad');
-let EXPORT_DATA = null;
-try {
-  const fd = document.getElementById('filmData');
-  if (fd && fd.textContent) EXPORT_DATA = JSON.parse(fd.textContent);
-} catch(e){ EXPORT_DATA = null; }
+function readFilmData(){
+  try {
+    const list = document.querySelectorAll('script#filmData');
+    if (!list.length) return null;
+    const fd = list[list.length - 1];
+    return fd.textContent ? JSON.parse(fd.textContent) : null;
+  } catch(e){ return null; }
+}
+let EXPORT_DATA = readFilmData();
 
 const media = new Map();        // id -> { img, blob, url, thumbUrl, w, h, key }
 const audioBufs = new Map();    // key -> AudioBuffer
@@ -934,7 +938,7 @@ function gCamera(ctx, W, H, lt, dur, isPort, U){
   const subPx = Math.round(U * (isPort ? 0.050 : 0.041));
   ctx.font = '500 ' + subPx + 'px ' + FONT_SERIF; ctx.fillStyle = '#f6e7ce';
   const subLines = wrapText(ctx, S.subtitle || '', W - padX*2).slice(0, 2);
-  let sy = titleY + subPx * 1.72;
+  let sy = titleY + subPx * 1.86;
   for (let i = 0; i < subLines.length; i++){ ctx.fillText(subLines[i], padX, sy); sy += subPx * 1.32; }
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.fillStyle = PAL.amber; ctx.fillRect(padX, sy - subPx*0.52, U*0.10, Math.max(2, U*0.004));
@@ -1223,7 +1227,7 @@ function gCollage(ctx, W, H, lt, dur, isPort, U){
     { x:0.40, y:0.845, w:0.395, r: 5.0, i:4 }
   ];
   const layout = isPort ? layoutP : layoutL;
-  for (let k = 0; k < layout.length; k++){
+  for (let k = layout.length - 1; k >= 0; k--){
     const f = layout[k];
     const fw = U * f.w;
     const pad = fw * 0.065;
@@ -1637,7 +1641,9 @@ function youthAccentBar(ctx, x, y, w, h, U, label, rightTop, rightBottom){
   ctx.save();
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  const fs1 = fitFontSize(ctx, label, 700, Math.round(h*0.40), w1*0.86, FONT_SANS);
+  let fs1 = Math.round(h*0.40);
+  ctx.font = '700 ' + fs1 + 'px ' + FONT_SANS;
+  while (fs1 > 8 && spacedWidth(ctx, label, fs1*0.08) > w1*0.86){ fs1 -= 1; ctx.font = '700 ' + fs1 + 'px ' + FONT_SANS; }
   spaced(ctx, label, x + w1*0.07, y + h*0.52, fs1*0.08);
   ctx.fillStyle = CLS.ink;
   const fs2 = fitFontSize(ctx, rightTop, 800, Math.round(h*0.42), w2*0.86, FONT_SANS);
@@ -1723,7 +1729,7 @@ function clScrapbook(ctx, W, H, lt, dur, isPort, U){
     { x:0.405, y:0.855, w:0.455, r: 4.0, i:4, tape:'#f5b841', pat:'stripe' }
   ];
   const layout = isPort ? layoutP : layoutL;
-  for (let k = 0; k < layout.length; k++){
+  for (let k = layout.length - 1; k >= 0; k--){
     const f = layout[k];
     const cx = W*f.x + Math.sin(lt*0.6 + k*1.6)*U*0.007;
     const cy = H*f.y + Math.cos(lt*0.5 + k*1.2)*U*0.009 + (1 - easeOut(Math.min(1, lt/0.85)))*U*0.016;
@@ -2954,7 +2960,7 @@ function refreshAll(resetNow){
   renderPhotoManager();
   const fn = $('fFileName'); if (fn && document.activeElement !== fn) fn.value = S.fileName || '';
   paint();
-  queueThumbs();
+  queueThumbs(!!resetNow);
 }
 
 /* ============================================================
@@ -3022,6 +3028,7 @@ async function setMode(mode){
   selectedScene = 0; activeSceneIdx = -1;
   liveBufCache = { key: '', buf: null };
   applyTheme();
+  persist();
   refreshAll(true);
   toast(mp.brand + ' 모드로 바꿨어요' + (S.sample ? ' · 예시 사진도 함께 바뀌어요' : ' · 넣은 사진은 그대로 유지돼요'));
 }
@@ -3387,7 +3394,6 @@ async function buildStandaloneHtml(data){
     const olds = clone.querySelectorAll('#filmData'); for (let i = 0; i < olds.length; i++) olds[i].remove();
     base = '<!DOCTYPE html>\n' + clone.outerHTML;
   }
-  base = base.replace(/<script id="filmData"[\s\S]*?<\/script>\s*/gi, '');
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   const tag = '<script id="filmData" type="application/json">' + json + '<\/script>\n';
   const anchor = '<script id="filmAppScript">';
@@ -3528,7 +3534,7 @@ function wireApp(){
       persist();
       renderChips();
       paint();
-      queueThumbs();
+      queueThumbs(true);
       if (fsOpen) layoutFs();
       toast(r === '9:16' ? '세로 9:16 구도로 바꿨어요.' : '가로 16:9 구도로 바꿨어요.');
     });
@@ -3742,12 +3748,7 @@ window.__filmDebug = {
 wireFreeEvents();
 (async function(){
   try {
-    if (!EXPORT_DATA){
-      try {
-        const fd2 = document.getElementById('filmData');
-        if (fd2 && fd2.textContent) EXPORT_DATA = JSON.parse(fd2.textContent);
-      } catch(e){}
-    }
+    if (!EXPORT_DATA) EXPORT_DATA = readFilmData();
     if (EXPORT_DATA) await bootStandalone(EXPORT_DATA);
     else await bootApp();
   } catch(err){
